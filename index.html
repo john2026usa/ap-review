@@ -109,7 +109,7 @@ body.nonav #menuBtn{display:none!important}
 .dd{position:relative;display:flex}
 .subjects .ddtab .caret{font-size:11px;margin-left:5px;opacity:.7}
 .ddmenu{display:none;position:absolute;top:100%;left:0;min-width:280px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;z-index:40}
-@media (hover:hover){.dd:hover .ddmenu{display:block}}
+@media (hover:hover){.dd:hover:not(.shut) .ddmenu{display:block}}   /* .shut: closed after a pick until the mouse leaves */
 .dd.open .ddmenu{display:block}
 .subjects .ddmenu a{display:block;height:auto;padding:7px 12px;border:0;border-radius:6px;color:var(--ink);font-weight:400;white-space:normal;line-height:1.4}
 .ddmenu{max-width:calc(100vw - 100px)}
@@ -162,6 +162,14 @@ hr.chrule{border:0;border-top:1px solid var(--line);margin:6px 10px 8px}
 #menuBtn{white-space:nowrap;flex:none}
 @media (max-width:600px){nav{width:min(260px,72vw)} .bar{gap:10px} .bar h1{font-size:15px;white-space:nowrap} .bar h1 .beta{margin-left:5px}}
 </style>
+<!-- Google Analytics 4 (property ap-review; user 2026-12-06) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-EZ2CFNK9ER"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-EZ2CFNK9ER', {send_page_view: false});   // page views are sent by track() on every screen change
+</script>
 </head>
 <body>
 <header>
@@ -365,6 +373,15 @@ function fcAct(a){
   else if (a === 'reset'){ c.cards.forEach(y => delete MARK[cardId(c, y)]); saveMark(); FC.only = false; fresh(); }
   fcRender(c);
 }
+/* ---------- Google Analytics: one page_view per screen (single-page site; user 2026-12-06 16:36) ---------- */
+let lastTrack = '';
+function track(){
+  const q = location.hash.slice(1);
+  const loc = location.origin + location.pathname + (q ? '?' + q : '');   // hash -> query string so GA reports keep exam/chapter/concept
+  if (loc === lastTrack) return; lastTrack = loc;
+  try { gtag('event', 'page_view', {page_title: document.title, page_location: loc}); } catch (err) {}
+}
+const ga = (name, p) => { try { gtag('event', name, p || {}); } catch (err) {} };
 function show(){
   readHash(); header();
   const {e, ch, c} = cur();
@@ -382,6 +399,7 @@ document.addEventListener('click', ev => {
   const dt = t.closest('.ddtab');
   if (dt && matchMedia('(hover: none)').matches){ ev.preventDefault(); const d = dt.parentElement, o = !d.classList.contains('open'); closeDD(); d.classList.toggle('open', o); return; }   // touch: tap opens the chapter menu
   if (!t.closest('.dd')) closeDD();
+  const dl = t.closest('.dd a'); if (dl){ const d = dl.closest('.dd'); d.classList.add('shut'); d.addEventListener('mouseleave', () => d.classList.remove('shut'), {once: true}); }
   const fc = t.closest('[data-fc]');
   if (fc){ fcAct(fc.dataset.fc); return; }
   const ab = t.closest('.ansbtn');
@@ -397,15 +415,15 @@ document.addEventListener('click', ev => {
   }
   if (t.closest('[data-qnext]')){ QZ.i++; QZ.picked = false; quiz(); return; }
   if (t.closest('[data-qagain]')){ QZ = null; quiz(); return; }
-  if (t.closest('[data-qz]')){ QZ = null; location.hash = link({...S, qz: true}); return; }
+  if (t.closest('[data-qz]')){ ga('quiz_start', {scope: scopeName(), page_title: document.title}); QZ = null; location.hash = link({...S, qz: true}); return; }
   if (t.closest('[data-qexit]')){ location.hash = link({...S, qz: false}); return; }
   const tb = t.closest('[data-tab]');
-  if (tb){ tab = tb.dataset.tab; show(); return; }
+  if (tb){ tab = tb.dataset.tab; show(); ga('tab_view', {tab: {pts: 'Key Points', qs: 'Questions', fc: 'Flashcards'}[tab], concept: S.c}); return; }
   if (t.closest('#menuBtn')){ nav.classList.toggle('open'); return; }
 });
 const closeDD = () => document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open'));
-window.addEventListener('hashchange', () => { tab = 'pts'; FC = null; closeDD(); show(); });
-show();
+window.addEventListener('hashchange', () => { tab = 'pts'; FC = null; closeDD(); show(); track(); });
+show(); track();
 </script>
 </body>
 </html>
