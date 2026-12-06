@@ -176,6 +176,9 @@ def main():
             'exams': [{'n': n, 'chapters': exams.get(n, [])} for n in EXAMS]}
     tpl = open(os.path.join(HERE, 'site_template.html'), encoding='utf-8').read()
     js = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    css = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'anim', 'anim.css')   # shared animation styles
+    if os.path.exists(css):
+        tpl = tpl.replace('/* __ANIM_CSS__ (tools/anim/anim.css, inserted by build_site.py) */', open(css, encoding='utf-8').read())
     out = tpl.replace('__DATA__', js).replace('__PAGETITLE__', TITLE)
     open(os.path.join(REPO, 'index.html'), 'w', encoding='utf-8').write(out)
     nq = sum(len(c['qs']) for ch in exams.values() for x in ch for c in x['concepts'])

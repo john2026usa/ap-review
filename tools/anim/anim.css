@@ -1,0 +1,83 @@
+.anim{margin:12px 0 18px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}
+.anim>input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.an-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.an-tabs label{cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--ink);user-select:none}
+.an-tabs label:hover{border-color:var(--accent)}
+.anim>input:focus-visible~.an-tabs{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.an-stage svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.an-stage text{font-size:12px;fill:var(--ink)}
+.an-stage .tm{fill:var(--muted);font-size:11px}
+.an-stage .tb{font-weight:700}
+.an-stage .tr{fill:var(--bad);font-size:11px;font-weight:600}
+.an-stage .ta{fill:var(--accent);font-weight:600}
+.an-cap p{display:none;margin:8px 2px 0;font-size:15px}
+.anim.static .an-cap p{display:block}
+.an-box rect,.an-box circle,.an-box ellipse,.an-box path.sh{fill:var(--panel);stroke:var(--line);stroke-width:1.5;transition:fill .5s,stroke .5s}
+.an-box.cell circle,.an-box.cell ellipse{fill:rgba(245,166,35,.22);stroke:rgba(200,120,20,.75)}
+.an-ln{stroke:var(--muted);stroke-width:1.6;fill:none;transition:stroke .5s}
+.an-hd{fill:var(--muted);transition:fill .5s}
+.an-arr.acc .an-ln{stroke:var(--accent)}.an-arr.acc .an-hd{fill:var(--accent)}
+.an-arr.red .an-ln{stroke:var(--bad);stroke-dasharray:5 4}.an-arr.red .an-hd{fill:var(--bad)}
+.an-arr.flow .an-ln{stroke-dasharray:6 5;animation:an-dash .9s linear infinite}
+@keyframes an-dash{to{stroke-dashoffset:-11}}
+@keyframes an-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.v,.dim,.an-box,.an-arr,.off{transition:opacity .5s}
+.v{opacity:0}.dim{opacity:.22}
+.an-stage text{transition:fill .5s}
+@media (prefers-reduced-motion:reduce){.anim *{animation:none!important;transition:none!important}}
+.anim>input:nth-of-type(1):checked~.an-tabs label:nth-of-type(1){background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+.anim>input:nth-of-type(1):checked~.an-cap p:nth-of-type(1){display:block}
+.anim>input:nth-of-type(1):checked~.an-stage .on1{opacity:1}
+.anim>input:nth-of-type(1):checked~.an-stage .off1{opacity:0}
+.anim>input:nth-of-type(1):checked~.an-stage .cur1 rect,.anim>input:nth-of-type(1):checked~.an-stage .cur1 circle,.anim>input:nth-of-type(1):checked~.an-stage .cur1 ellipse,.anim>input:nth-of-type(1):checked~.an-stage .cur1 path.sh{fill:var(--accent-soft);stroke:var(--accent)}
+.anim>input:nth-of-type(1):checked~.an-stage .cur1 text{fill:var(--accent);font-weight:600}
+.anim>input:nth-of-type(1):checked~.an-stage .fl1 .an-ln{stroke:var(--accent);stroke-dasharray:6 5;animation:an-dash .9s linear infinite}
+.anim>input:nth-of-type(1):checked~.an-stage .fl1 .an-hd{fill:var(--accent)}
+.anim>input:nth-of-type(2):checked~.an-tabs label:nth-of-type(2){background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+.anim>input:nth-of-type(2):checked~.an-cap p:nth-of-type(2){display:block}
+.anim>input:nth-of-type(2):checked~.an-stage .on2{opacity:1}
+.anim>input:nth-of-type(2):checked~.an-stage .off2{opacity:0}
+.anim>input:nth-of-type(2):checked~.an-stage .cur2 rect,.anim>input:nth-of-type(2):checked~.an-stage .cur2 circle,.anim>input:nth-of-type(2):checked~.an-stage .cur2 ellipse,.anim>input:nth-of-type(2):checked~.an-stage .cur2 path.sh{fill:var(--accent-soft);stroke:var(--accent)}
+.anim>input:nth-of-type(2):checked~.an-stage .cur2 text{fill:var(--accent);font-weight:600}
+.anim>input:nth-of-type(2):checked~.an-stage .fl2 .an-ln{stroke:var(--accent);stroke-dasharray:6 5;animation:an-dash .9s linear infinite}
+.anim>input:nth-of-type(2):checked~.an-stage .fl2 .an-hd{fill:var(--accent)}
+.anim>input:nth-of-type(3):checked~.an-tabs label:nth-of-type(3){background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+.anim>input:nth-of-type(3):checked~.an-cap p:nth-of-type(3){display:block}
+.anim>input:nth-of-type(3):checked~.an-stage .on3{opacity:1}
+.anim>input:nth-of-type(3):checked~.an-stage .off3{opacity:0}
+.anim>input:nth-of-type(3):checked~.an-stage .cur3 rect,.anim>input:nth-of-type(3):checked~.an-stage .cur3 circle,.anim>input:nth-of-type(3):checked~.an-stage .cur3 ellipse,.anim>input:nth-of-type(3):checked~.an-stage .cur3 path.sh{fill:var(--accent-soft);stroke:var(--accent)}
+.anim>input:nth-of-type(3):checked~.an-stage .cur3 text{fill:var(--accent);font-weight:600}
+.anim>input:nth-of-type(3):checked~.an-stage .fl3 .an-ln{stroke:var(--accent);stroke-dasharray:6 5;animation:an-dash .9s linear infinite}
+.anim>input:nth-of-type(3):checked~.an-stage .fl3 .an-hd{fill:var(--accent)}
+.anim>input:nth-of-type(4):checked~.an-tabs label:nth-of-type(4){background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+.anim>input:nth-of-type(4):checked~.an-cap p:nth-of-type(4){display:block}
+.anim>input:nth-of-type(4):checked~.an-stage .on4{opacity:1}
+.anim>input:nth-of-type(4):checked~.an-stage .off4{opacity:0}
+.anim>input:nth-of-type(4):checked~.an-stage .cur4 rect,.anim>input:nth-of-type(4):checked~.an-stage .cur4 circle,.anim>input:nth-of-type(4):checked~.an-stage .cur4 ellipse,.anim>input:nth-of-type(4):checked~.an-stage .cur4 path.sh{fill:var(--accent-soft);stroke:var(--accent)}
+.anim>input:nth-of-type(4):checked~.an-stage .cur4 text{fill:var(--accent);font-weight:600}
+.anim>input:nth-of-type(4):checked~.an-stage .fl4 .an-ln{stroke:var(--accent);stroke-dasharray:6 5;animation:an-dash .9s linear infinite}
+.anim>input:nth-of-type(4):checked~.an-stage .fl4 .an-hd{fill:var(--accent)}
+.anim>input:nth-of-type(5):checked~.an-tabs label:nth-of-type(5){background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+.anim>input:nth-of-type(5):checked~.an-cap p:nth-of-type(5){display:block}
+.anim>input:nth-of-type(5):checked~.an-stage .on5{opacity:1}
+.anim>input:nth-of-type(5):checked~.an-stage .off5{opacity:0}
+.anim>input:nth-of-type(5):checked~.an-stage .cur5 rect,.anim>input:nth-of-type(5):checked~.an-stage .cur5 circle,.anim>input:nth-of-type(5):checked~.an-stage .cur5 ellipse,.anim>input:nth-of-type(5):checked~.an-stage .cur5 path.sh{fill:var(--accent-soft);stroke:var(--accent)}
+.anim>input:nth-of-type(5):checked~.an-stage .cur5 text{fill:var(--accent);font-weight:600}
+.anim>input:nth-of-type(5):checked~.an-stage .fl5 .an-ln{stroke:var(--accent);stroke-dasharray:6 5;animation:an-dash .9s linear infinite}
+.anim>input:nth-of-type(5):checked~.an-stage .fl5 .an-hd{fill:var(--accent)}
+.anim>input:nth-of-type(6):checked~.an-tabs label:nth-of-type(6){background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+.anim>input:nth-of-type(6):checked~.an-cap p:nth-of-type(6){display:block}
+.anim>input:nth-of-type(6):checked~.an-stage .on6{opacity:1}
+.anim>input:nth-of-type(6):checked~.an-stage .off6{opacity:0}
+.anim>input:nth-of-type(6):checked~.an-stage .cur6 rect,.anim>input:nth-of-type(6):checked~.an-stage .cur6 circle,.anim>input:nth-of-type(6):checked~.an-stage .cur6 ellipse,.anim>input:nth-of-type(6):checked~.an-stage .cur6 path.sh{fill:var(--accent-soft);stroke:var(--accent)}
+.anim>input:nth-of-type(6):checked~.an-stage .cur6 text{fill:var(--accent);font-weight:600}
+.anim>input:nth-of-type(6):checked~.an-stage .fl6 .an-ln{stroke:var(--accent);stroke-dasharray:6 5;animation:an-dash .9s linear infinite}
+.anim>input:nth-of-type(6):checked~.an-stage .fl6 .an-hd{fill:var(--accent)}
+.anim>input:nth-of-type(7):checked~.an-tabs label:nth-of-type(7){background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+.anim>input:nth-of-type(7):checked~.an-cap p:nth-of-type(7){display:block}
+.anim>input:nth-of-type(7):checked~.an-stage .on7{opacity:1}
+.anim>input:nth-of-type(7):checked~.an-stage .off7{opacity:0}
+.anim>input:nth-of-type(7):checked~.an-stage .cur7 rect,.anim>input:nth-of-type(7):checked~.an-stage .cur7 circle,.anim>input:nth-of-type(7):checked~.an-stage .cur7 ellipse,.anim>input:nth-of-type(7):checked~.an-stage .cur7 path.sh{fill:var(--accent-soft);stroke:var(--accent)}
+.anim>input:nth-of-type(7):checked~.an-stage .cur7 text{fill:var(--accent);font-weight:600}
+.anim>input:nth-of-type(7):checked~.an-stage .fl7 .an-ln{stroke:var(--accent);stroke-dasharray:6 5;animation:an-dash .9s linear infinite}
+.anim>input:nth-of-type(7):checked~.an-stage .fl7 .an-hd{fill:var(--accent)}

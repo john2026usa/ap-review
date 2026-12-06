@@ -1,12 +1,5 @@
 <!-- Fluid Imbalances animation (CSS only, no script). Embedded by build_site.py where a note has %% anim: fluid-imbalances %% -->
 <style>
-.anim{margin:12px 0 18px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}
-.anim input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.an-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.an-tabs label{cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--ink);user-select:none}
-.an-tabs label:hover{border-color:var(--accent)}
-.an-stage svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
-.an-cap p{display:none;margin:8px 2px 0;font-size:15px}
 .fi-lab{font-size:12px;fill:var(--muted)}
 .fi-os{font-size:12px;font-weight:600;fill:var(--accent);opacity:0;transition:opacity .4s}
 .fi-capr{fill:rgba(214,69,65,.16);stroke:rgba(214,69,65,.55)}
@@ -20,7 +13,6 @@
 .fi-w circle{fill:#3b82f6;transform-box:fill-box;transform-origin:center;animation:fi-move 1.6s linear infinite}
 @keyframes fi-move{0%{transform:translate(0,0);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
 #fi0:checked~.an-tabs label[for=fi0],#fi1:checked~.an-tabs label[for=fi1],#fi2:checked~.an-tabs label[for=fi2],#fi3:checked~.an-tabs label[for=fi3]{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
-.anim input:focus-visible~.an-tabs{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
 #fi0:checked~.an-cap .c0,#fi1:checked~.an-cap .c1,#fi2:checked~.an-cap .c2,#fi3:checked~.an-cap .c3{display:block}
 #fi0:checked~.an-stage .fi-o0,#fi1:checked~.an-stage .fi-o1,#fi2:checked~.an-stage .fi-o2,#fi3:checked~.an-stage .fi-o3{opacity:1}
 #fi1:checked~.an-stage .fi-cell{transform:scale(.76)}
