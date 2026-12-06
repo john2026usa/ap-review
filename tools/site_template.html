@@ -138,17 +138,20 @@ hr.chrule{border:0;border-top:1px solid var(--line);margin:6px 10px 8px}
 .fcard.fcend{cursor:default}
 .fcnav .know{border-color:var(--accent);color:var(--accent)}
 .fcnav .again{border-color:var(--bad);color:var(--bad)}
-.fcwrap{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:20px;align-items:start}
-.fclist{list-style:none;margin:0;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;max-height:420px;overflow-y:auto}
-.fclist button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;line-height:1.35;text-align:left;padding:6px 8px;border-radius:6px;cursor:pointer}
-.fclist button:hover{background:var(--tag)}
-.fclist button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
-.fclist .fcn{flex:none;width:1.6em;color:var(--muted);font-variant-numeric:tabular-nums}
-.fclist .fct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fclist .dot{flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line)}
-.fclist .dot.k{background:var(--accent);border-color:var(--accent)}
-.fclist .dot.r{background:var(--bad);border-color:var(--bad)}
-@media (max-width:820px){.fcwrap{grid-template-columns:1fr}.fclist{max-height:260px}}
+.fcwrap{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:20px;align-items:start}
+.fcwrap .fctools{flex-direction:column;flex-wrap:nowrap;margin:30px 0 0;gap:8px}
+.fcwrap .fctools button{width:100%;text-align:center;padding:6px 12px}
+.fcnav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}   /* same width as the card */
+.fcnav.two{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.fcnav button{width:100%;padding:6px 8px}
+.fcprog{display:flex;gap:4px;margin-top:16px}
+.fcprog button{flex:1;min-width:0;height:28px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;font:inherit;font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer;padding:0}
+.fcprog button.past{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.fcprog button.k{background:var(--accent);color:#fff;border-color:var(--accent)}
+.fcprog button.r{background:var(--bad);color:#fff;border-color:var(--bad)}
+.fcprog button.on{outline:2px solid var(--accent);outline-offset:1px;color:var(--ink);font-weight:700}
+@media (max-width:820px){.fcwrap{grid-template-columns:1fr}.fcwrap .fctools{flex-direction:row;flex-wrap:wrap;margin:0;order:-1}.fcwrap .fctools button{width:auto}}
+@media (max-width:600px){.fcnav{grid-template-columns:repeat(2,1fr)}}
 .tabs button{white-space:nowrap}
 @media (max-width:600px){.tabs button{padding:8px 10px;font-size:15px}}
 @media (max-width:820px){
@@ -336,27 +339,30 @@ function fcRender(c){
   const list = FC.only ? FC.order.filter(k => mk(k) === 'r') : FC.order;
   FC.list = list;
   const box = $('fcbox');
+  // layout (user 2026-12-06 16:48): card + buttons + numbered progress on the left; deck tools stacked on the right
   const tools = `<div class="fctools"><button data-fc="shuffle">Shuffle</button><button data-fc="order">In order</button>` +
     `<button data-fc="only" class="${FC.only ? 'on' : ''}">Review again only (${again.length})</button>` +
     `<button data-fc="reset" ${again.length || known.length ? '' : 'disabled'}>Reset marks</button></div>`;
+  const wrap = main => `<div class="fcwrap"><div class="fcmain">${main}</div>${tools}</div>`;
   if (FC.done || !list.length){   // end of the deck: summary
-    const endHTML = `<div class="fcard fcend"><div class="fcside">${list.length ? 'Done' : 'No cards'}</div>` +
+    box.innerHTML = wrap(`<div class="fcpos">&nbsp;</div><div class="fcard fcend"><div class="fcside">${list.length ? 'Done' : 'No cards'}</div>` +
       `<div class="fctext">${list.length ? `Got it ${known.length} · Review again ${again.length}` : 'No cards marked “Review again”.'}</div></div>` +
-      `<div class="fcnav">${again.length ? `<button data-fc="againonly" class="again">Review the ${again.length} again</button>` : ''}<button data-fc="restart">Start over</button></div>`;
-    box.innerHTML = tools + (list.length ? '<div class="fcwrap"><div class="fcmain">' + endHTML + '</div>' + fcList(c, list) + '</div>' : endHTML);
+      `<div class="fcnav two">${again.length ? `<button data-fc="againonly" class="again">Review the ${again.length} again</button>` : ''}<button data-fc="restart">Start over</button></div>` +
+      (list.length ? fcProg(c, list) : ''));
     return;
   }
   if (FC.i >= list.length) FC.i = list.length - 1;
   const k = list[FC.i], x = c.cards[k], m = mk(k);
-  box.innerHTML = tools + `<div class="fcwrap"><div class="fcmain"><div class="fcpos">${FC.i + 1} / ${list.length}${m ? ` · <span class="fcm ${m}">${m === 'k' ? 'Got it' : 'Review again'}</span>` : ''}</div>` +
+  box.innerHTML = wrap(`<div class="fcpos">${FC.i + 1} / ${list.length}${m ? ` · <span class="fcm ${m}">${m === 'k' ? 'Got it' : 'Review again'}</span>` : ''}</div>` +
     `<div class="fcard${FC.back ? ' back' : ''}" data-fc="flip"><div class="fcside">${FC.back ? 'Answer' : 'Term / Question'}</div><div class="fctext">${FC.back ? x[1] : x[0]}</div><div class="fchint">${FC.back ? '' : 'Tap to flip'}</div></div>` +
-    `<div class="fcnav"><button data-fc="prev" ${FC.i ? '' : 'disabled'}>‹ Prev</button><button data-fc="again" class="again">Review again</button><button data-fc="know" class="know">Got it</button><button data-fc="next">${FC.i + 1 < list.length ? 'Next ›' : 'Finish'}</button></div></div>` +
-    fcList(c, list) + '</div>';
+    `<div class="fcnav"><button data-fc="prev" ${FC.i ? '' : 'disabled'}>‹ Prev</button><button data-fc="again" class="again">Review again</button><button data-fc="know" class="know">Got it</button><button data-fc="next">${FC.i + 1 < list.length ? 'Next ›' : 'Finish'}</button></div>` +
+    fcProg(c, list));
 }
-// card list beside the card: jump to any card; dot = mark (user 2026-12-06 16:25)
-function fcList(c, list){
-  return '<ol class="fclist">' + list.map((k, n) => { const m = MARK[cardId(c, c.cards[k])];
-    return `<li><button data-fc="j${n}" class="${n === FC.i && !FC.done ? 'on' : ''}"><span class="fcn">${n + 1}</span><span class="fct">${c.cards[k][0]}</span><i class="dot ${m || ''}"></i></button></li>`; }).join('') + '</ol>';
+// numbered progress bar under the card: numbers only (no card text); passed cells fill, marks colour them; tap to jump
+function fcProg(c, list){
+  return '<div class="fcprog">' + list.map((k, n) => { const m = MARK[cardId(c, c.cards[k])];
+    const cls = [n === FC.i && !FC.done ? 'on' : '', FC.done || n < FC.i ? 'past' : '', m || ''].join(' ').trim();
+    return `<button data-fc="j${n}" class="${cls}" title="Card ${n + 1}">${n + 1}</button>`; }).join('') + '</div>';
 }
 function fcAct(a){
   const c = FCC; if (!c || !FC) return;
