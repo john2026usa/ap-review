@@ -35,7 +35,9 @@ def inline(s):
 
 def md_block(text):
     """Small Markdown subset for the In Depth section -> HTML: ### headings, nested - / 1. lists,
-    | tables |, paragraphs. Callout lines (>) and Obsidian %% comments %% are dropped."""
+    | tables |, paragraphs. Callout lines (>) and Obsidian %% comments %% are dropped, except
+    %% anim: <name> %%, which embeds tools/anim/<name>.html (CSS-only animation)."""
+    text = re.sub(r'%%\s*anim:\s*([\w-]+)\s*%%', r'@@ANIM:\1@@', text)   # animation marker -> tools/anim/<name>.html
     text = re.sub(r'%%.*?%%', '', text, flags=re.S)
     lines = [l.rstrip() for l in text.splitlines() if not l.lstrip().startswith('>')]
     out, stack, i = [], [], 0          # stack of (indent, tag)
@@ -57,6 +59,14 @@ def md_block(text):
                 close(ind); out.append('</li><li>')
             out.append(inline(m.group(3))); i += 1; continue
         close()
+        a = re.fullmatch(r'\s*@@ANIM:([\w-]+)@@\s*', l)
+        if a:
+            f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'anim', a.group(1) + '.html')
+            if os.path.exists(f):
+                out.append(open(f, encoding='utf-8').read())
+            else:
+                print('WARNING: missing animation', f)
+            i += 1; continue
         if l.startswith('### '):
             out.append('<h3>%s</h3>' % inline(l[4:].strip())); i += 1; continue
         if l.lstrip().startswith('|'):

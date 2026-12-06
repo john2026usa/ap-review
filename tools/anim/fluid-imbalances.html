@@ -1,0 +1,59 @@
+<!-- Fluid Imbalances animation (CSS only, no script). Embedded by build_site.py where a note has %% anim: fluid-imbalances %% -->
+<style>
+.anim{margin:12px 0 18px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}
+.anim input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.an-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.an-tabs label{cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--ink);user-select:none}
+.an-tabs label:hover{border-color:var(--accent)}
+.an-stage svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto}
+.an-cap p{display:none;margin:8px 2px 0;font-size:15px}
+.fi-lab{font-size:12px;fill:var(--muted)}
+.fi-os{font-size:12px;font-weight:600;fill:var(--accent);opacity:0;transition:opacity .4s}
+.fi-capr{fill:rgba(214,69,65,.16);stroke:rgba(214,69,65,.55)}
+.fi-tis{fill:rgba(66,133,244,.10);stroke:rgba(66,133,244,.45);transform-box:fill-box;transform-origin:50% 0;transition:transform .9s ease,fill .9s}
+.fi-mem{fill:rgba(245,166,35,.22);stroke:rgba(200,120,20,.75);stroke-width:1.5}
+.fi-nuc{fill:rgba(200,120,20,.45)}
+.fi-s{fill:var(--muted);transition:opacity .8s}
+.fi-sx{opacity:0}
+.fi-pos,.fi-cell{transform-box:fill-box;transform-origin:center;transition:transform .9s ease}
+.fi-w{opacity:0;transition:opacity .4s}
+.fi-w circle{fill:#3b82f6;transform-box:fill-box;transform-origin:center;animation:fi-move 1.6s linear infinite}
+@keyframes fi-move{0%{transform:translate(0,0);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+#fi0:checked~.an-tabs label[for=fi0],#fi1:checked~.an-tabs label[for=fi1],#fi2:checked~.an-tabs label[for=fi2],#fi3:checked~.an-tabs label[for=fi3]{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+.anim input:focus-visible~.an-tabs{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+#fi0:checked~.an-cap .c0,#fi1:checked~.an-cap .c1,#fi2:checked~.an-cap .c2,#fi3:checked~.an-cap .c3{display:block}
+#fi0:checked~.an-stage .fi-o0,#fi1:checked~.an-stage .fi-o1,#fi2:checked~.an-stage .fi-o2,#fi3:checked~.an-stage .fi-o3{opacity:1}
+#fi1:checked~.an-stage .fi-cell{transform:scale(.76)}
+#fi1:checked~.an-stage .fi-sx{opacity:1}
+#fi1:checked~.an-stage .fi-out{opacity:1}
+#fi2:checked~.an-stage .fi-cell{transform:scale(1.2)}
+#fi2:checked~.an-stage .fi-sd{opacity:0}
+#fi2:checked~.an-stage .fi-in{opacity:1}
+#fi3:checked~.an-stage .fi-tis{transform:scaleY(1.2);fill:rgba(66,133,244,.2)}
+#fi3:checked~.an-stage .fi-l{transform:translate(-16px,14px)}
+#fi3:checked~.an-stage .fi-r{transform:translate(16px,14px)}
+#fi3:checked~.an-stage .fi-cap{opacity:1}
+@media (prefers-reduced-motion:reduce){.fi-w circle{animation:none;opacity:1}.fi-tis,.fi-pos,.fi-cell,.fi-s,.fi-os,.fi-w{transition:none}}
+</style>
+<div class="anim" id="anim-fi">
+<input type="radio" name="fi" id="fi0" checked><input type="radio" name="fi" id="fi1"><input type="radio" name="fi" id="fi2"><input type="radio" name="fi" id="fi3">
+<div class="an-tabs"><label for="fi0">Normal</label><label for="fi1">Dehydration</label><label for="fi2">Hypotonic hydration</label><label for="fi3">Edema</label></div>
+<div class="an-stage"><svg viewBox="0 0 400 250" role="img" aria-label="Animation: water movement between capillary, interstitial fluid and cells">
+<rect class="fi-capr" x="16" y="12" width="368" height="32" rx="16"/><text class="fi-lab" x="200" y="32" text-anchor="middle">Capillary (plasma)</text>
+<rect class="fi-tis" x="16" y="56" width="368" height="150" rx="14"/>
+<text class="fi-lab" x="26" y="74">Interstitial fluid (ECF)</text>
+<text class="fi-os fi-o0" x="374" y="74" text-anchor="end">ECF osmolality: normal</text>
+<text class="fi-os fi-o1" x="374" y="74" text-anchor="end">ECF osmolality: ↑ high</text>
+<text class="fi-os fi-o2" x="374" y="74" text-anchor="end">ECF osmolality: ↓ low</text>
+<text class="fi-os fi-o3" x="374" y="74" text-anchor="end">Interstitial volume: ↑</text>
+<g class="fi-sol"><circle class="fi-s" cx="36" cy="96" r="3.2"/><circle class="fi-s fi-sd" cx="58" cy="150" r="3.2"/><circle class="fi-s" cx="40" cy="186" r="3.2"/><circle class="fi-s" cx="78" cy="186" r="3.2"/><circle class="fi-s fi-sd" cx="188" cy="92" r="3.2"/><circle class="fi-s" cx="212" cy="118" r="3.2"/><circle class="fi-s" cx="196" cy="150" r="3.2"/><circle class="fi-s fi-sd" cx="206" cy="184" r="3.2"/><circle class="fi-s" cx="176" cy="176" r="3.2"/><circle class="fi-s" cx="322" cy="186" r="3.2"/><circle class="fi-s fi-sd" cx="350" cy="96" r="3.2"/><circle class="fi-s" cx="362" cy="140" r="3.2"/><circle class="fi-s" cx="344" cy="170" r="3.2"/><circle class="fi-s fi-sd" cx="236" cy="92" r="3.2"/><circle class="fi-s" cx="160" cy="96" r="3.2"/><circle class="fi-s fi-sd" cx="250" cy="186" r="3.2"/><circle class="fi-s fi-sx" cx="48" cy="122" r="3.2"/><circle class="fi-s fi-sx" cx="28" cy="160" r="3.2"/><circle class="fi-s fi-sx" cx="226" cy="140" r="3.2"/><circle class="fi-s fi-sx" cx="184" cy="124" r="3.2"/><circle class="fi-s fi-sx" cx="356" cy="118" r="3.2"/><circle class="fi-s fi-sx" cx="336" cy="150" r="3.2"/><circle class="fi-s fi-sx" cx="372" cy="184" r="3.2"/><circle class="fi-s fi-sx" cx="156" cy="190" r="3.2"/></g>
+<g class="fi-pos fi-l"><g class="fi-cell"><circle class="fi-mem" cx="120" cy="132" r="42"/><circle class="fi-nuc" cx="120" cy="130" r="11"/><circle class="fi-s" cx="98" cy="118" r="3.2"/><circle class="fi-s" cx="140" cy="114" r="3.2"/><circle class="fi-s" cx="102" cy="150" r="3.2"/><circle class="fi-s" cx="142" cy="146" r="3.2"/><circle class="fi-s" cx="150" cy="130" r="3.2"/><text class="fi-lab" x="120" y="160" text-anchor="middle">ICF</text></g></g><g class="fi-pos fi-r"><g class="fi-cell"><circle class="fi-mem" cx="280" cy="132" r="42"/><circle class="fi-nuc" cx="280" cy="130" r="11"/><circle class="fi-s" cx="258" cy="118" r="3.2"/><circle class="fi-s" cx="300" cy="114" r="3.2"/><circle class="fi-s" cx="262" cy="150" r="3.2"/><circle class="fi-s" cx="302" cy="146" r="3.2"/><circle class="fi-s" cx="310" cy="130" r="3.2"/><text class="fi-lab" x="280" y="160" text-anchor="middle">ICF</text></g></g>
+<g class="fi-w fi-out"><circle cx="156" cy="132" r="3.6" style="--dx:24px;--dy:0px;animation-delay:0.00s"/><circle cx="138" cy="163" r="3.6" style="--dx:12px;--dy:21px;animation-delay:0.27s"/><circle cx="102" cy="163" r="3.6" style="--dx:-12px;--dy:21px;animation-delay:0.54s"/><circle cx="84" cy="132" r="3.6" style="--dx:-24px;--dy:0px;animation-delay:0.81s"/><circle cx="102" cy="101" r="3.6" style="--dx:-12px;--dy:-21px;animation-delay:1.08s"/><circle cx="138" cy="101" r="3.6" style="--dx:12px;--dy:-21px;animation-delay:1.35s"/><circle cx="316" cy="132" r="3.6" style="--dx:24px;--dy:0px;animation-delay:0.13s"/><circle cx="298" cy="163" r="3.6" style="--dx:12px;--dy:21px;animation-delay:0.40s"/><circle cx="262" cy="163" r="3.6" style="--dx:-12px;--dy:21px;animation-delay:0.67s"/><circle cx="244" cy="132" r="3.6" style="--dx:-24px;--dy:0px;animation-delay:0.94s"/><circle cx="262" cy="101" r="3.6" style="--dx:-12px;--dy:-21px;animation-delay:1.21s"/><circle cx="298" cy="101" r="3.6" style="--dx:12px;--dy:-21px;animation-delay:1.48s"/></g><g class="fi-w fi-in"><circle cx="186" cy="132" r="3.6" style="--dx:-22px;--dy:-0px;animation-delay:0.00s"/><circle cx="153" cy="189" r="3.6" style="--dx:-11px;--dy:-19px;animation-delay:0.27s"/><circle cx="87" cy="189" r="3.6" style="--dx:11px;--dy:-19px;animation-delay:0.54s"/><circle cx="54" cy="132" r="3.6" style="--dx:22px;--dy:-0px;animation-delay:0.81s"/><circle cx="87" cy="75" r="3.6" style="--dx:11px;--dy:19px;animation-delay:1.08s"/><circle cx="153" cy="75" r="3.6" style="--dx:-11px;--dy:19px;animation-delay:1.35s"/><circle cx="346" cy="132" r="3.6" style="--dx:-22px;--dy:-0px;animation-delay:0.13s"/><circle cx="313" cy="189" r="3.6" style="--dx:-11px;--dy:-19px;animation-delay:0.40s"/><circle cx="247" cy="189" r="3.6" style="--dx:11px;--dy:-19px;animation-delay:0.67s"/><circle cx="214" cy="132" r="3.6" style="--dx:22px;--dy:-0px;animation-delay:0.94s"/><circle cx="247" cy="75" r="3.6" style="--dx:11px;--dy:19px;animation-delay:1.21s"/><circle cx="313" cy="75" r="3.6" style="--dx:-11px;--dy:19px;animation-delay:1.48s"/></g><g class="fi-w fi-cap"><circle cx="50" cy="46" r="3.6" style="--dx:0px;--dy:40px;animation-delay:0.00s"/><circle cx="96" cy="46" r="3.6" style="--dx:0px;--dy:40px;animation-delay:0.31s"/><circle cx="150" cy="46" r="3.6" style="--dx:0px;--dy:40px;animation-delay:0.62s"/><circle cx="200" cy="46" r="3.6" style="--dx:0px;--dy:40px;animation-delay:0.93s"/><circle cx="250" cy="46" r="3.6" style="--dx:0px;--dy:40px;animation-delay:1.24s"/><circle cx="304" cy="46" r="3.6" style="--dx:0px;--dy:40px;animation-delay:1.55s"/><circle cx="350" cy="46" r="3.6" style="--dx:0px;--dy:40px;animation-delay:0.26s"/></g>
+</svg></div>
+<div class="an-cap">
+<p class="c0"><b>Normal.</b> Solute concentration is balanced inside and outside the cells, so water moves in and out equally and cell size stays the same.</p>
+<p class="c1"><b>Dehydration.</b> Water is lost from the ECF, so the solutes outside the cells become more concentrated. Water leaves the cells by osmosis, and the cells <b>shrink</b>.</p>
+<p class="c2"><b>Hypotonic hydration.</b> Extra water dilutes the ECF (low Na⁺). Water moves into the cells by osmosis, and the cells <b>swell</b> — dangerous in the brain (cerebral edema).</p>
+<p class="c3"><b>Edema.</b> Fluid leaves the capillaries faster than it returns, so interstitial fluid builds up. The <b>tissue swells</b>, but the cells keep their normal size.</p>
+</div>
+</div>
