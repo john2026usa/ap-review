@@ -5,7 +5,7 @@ Reads  <AP>/output/concepts/Exam <N>/CH<NN> <Title>/<order>_<Concept>.md
        (format: AP/claude/question-format.md)
 Writes index.html in the repo root (one page, data embedded; standard library only).
 
-Published: concept name (and `short` from frontmatter for menus), aliases, Key Points, questions
+Published: concept name (and `short` from frontmatter for menus), Key Points, questions
 (stem, options, answer, explanation), flashcards (`## Flashcards`, one `front::back` per line).
 Not published: Textbook Details, Source links, status, and questions with `verified: flagged`.
 
@@ -19,7 +19,7 @@ DEFAULT_AP = os.path.expanduser('~/Library/CloudStorage/OneDrive-montgomerycolle
 
 TITLE = 'Anatomy & Physiology Review'          # site title (shown with a beta tag)
 BETA = 'beta'
-CHAPTER_SHORT = {}   # chapter number -> short name for menus, e.g. {26: 'Fluid & Acid-Base Balance'}
+CHAPTER_SHORT = {26: 'Fluid & Acid-Base Balance', 27: 'Reproductive System', 28: 'Pregnancy & Development'}   # chapter number -> short name for menus, e.g. {26: 'Fluid & Acid-Base Balance'}
 EXAMS = [1, 2, 3, 4]          # top bar order; exams without notes are hidden
 
 

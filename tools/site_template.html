@@ -118,7 +118,9 @@ body.nonav #menuBtn{display:none!important}
 .ddmenu a.touch{display:none}
 @media (hover:none){.ddmenu a.touch{display:block;color:var(--muted)}}
 /* side menu: chapter title, rule, concepts */
-#list a.chhead{font-weight:700;font-size:15px;padding:8px 10px}
+#list a.chhead{font-weight:700;font-size:15px;padding:8px 10px;background:none}
+#list a.chhead:hover{background:none;color:var(--accent)}
+#list a.chhead.on{color:var(--accent)}   /* no green background (user 2026-12-06 16:25) */
 hr.chrule{border:0;border-top:1px solid var(--line);margin:6px 10px 8px}
 /* flashcards */
 .fctools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -126,15 +128,29 @@ hr.chrule{border:0;border-top:1px solid var(--line);margin:6px 10px 8px}
 .fctools button.on{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
 .fcpos{font-size:13px;color:var(--muted);margin-bottom:8px}
 .fcm.k{color:var(--accent)}.fcm.r{color:var(--bad)}
-.fcard{min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 24px;cursor:pointer;user-select:none;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+.fcard{min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 24px;cursor:pointer;user-select:none;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .fcard.back{background:var(--accent-soft);border-color:transparent}
 .fcside{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
-.fctext{font-size:22px;line-height:1.5;font-weight:600}
+.fctext{font-size:20px;line-height:1.5;font-weight:600}
 .fchint{font-size:12px;color:var(--muted);margin-top:14px;min-height:1em}
 .fcnav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
-.fcnav button:disabled{opacity:.4;cursor:default}
+.fcnav button:disabled,.fctools button:disabled{opacity:.4;cursor:default}
+.fcard.fcend{cursor:default}
 .fcnav .know{border-color:var(--accent);color:var(--accent)}
 .fcnav .again{border-color:var(--bad);color:var(--bad)}
+.fcwrap{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:20px;align-items:start}
+.fclist{list-style:none;margin:0;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;max-height:420px;overflow-y:auto}
+.fclist button{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:13px;line-height:1.35;text-align:left;padding:6px 8px;border-radius:6px;cursor:pointer}
+.fclist button:hover{background:var(--tag)}
+.fclist button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.fclist .fcn{flex:none;width:1.6em;color:var(--muted);font-variant-numeric:tabular-nums}
+.fclist .fct{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fclist .dot{flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--line)}
+.fclist .dot.k{background:var(--accent);border-color:var(--accent)}
+.fclist .dot.r{background:var(--bad);border-color:var(--bad)}
+@media (max-width:820px){.fcwrap{grid-template-columns:1fr}.fclist{max-height:260px}}
+.tabs button{white-space:nowrap}
+@media (max-width:600px){.tabs button{padding:8px 10px;font-size:15px}}
 @media (max-width:820px){
  #menuBtn{display:block}
  .bar{padding:0 14px}
@@ -199,7 +215,7 @@ function header(){
 }
 // side menu: only the current chapter, not collapsible (user 2026-12-06 16:01)
 function renderList(e, ch){
-  list.innerHTML = `<a class="chhead${S.c ? '' : ' active'}" href="${link({ex: e.n, ch: ch.num})}"><span>${esc(chName(ch))}</span></a><hr class="chrule">` +
+  list.innerHTML = `<a class="chhead${S.c ? '' : ' on'}" href="${link({ex: e.n, ch: ch.num})}"><span>Overview</span></a><hr class="chrule">` +
     ch.concepts.map(c => `<a href="${link({ex: e.n, ch: ch.num, c: c.name})}" class="${S.c === c.name ? 'active' : ''}"><span>${esc(cName(c))}</span></a>`).join('');
 }
 
@@ -281,7 +297,6 @@ function chapterHome(e, ch){   // chapter overview: concept title, rule, key poi
 let tab = 'pts';
 function conceptPage(e, ch, c){
   let h = `<div class="title">${esc(c.name)}</div><div class="meta"><a href="${link({ex: e.n, ch: ch.num})}">${esc(ch.title)}</a> · Exam ${e.n}</div>`;
-  if (c.aliases.length) h += '<div class="aliases">' + c.aliases.map(a => `<span>${esc(a)}</span>`).join('') + '</div>';
   h += quizBtn(c.qs.length);
   h += `<div class="tabs"><button data-tab="pts" class="${tab === 'pts' ? 'on' : ''}">Key Points</button><button data-tab="qs" class="${tab === 'qs' ? 'on' : ''}">Questions<small>${fmt(c.qs.length)}</small></button>${c.cards.length ? `<button data-tab="fc" class="${tab === 'fc' ? 'on' : ''}">Flashcards<small>${fmt(c.cards.length)}</small></button>` : ''}</div>`;
   if (tab === 'fc' && c.cards.length){ content.innerHTML = h + '<div id="fcbox"></div>'; document.title = `${c.name} | ${D.title}`; fcRender(c); return; }
@@ -300,34 +315,54 @@ let FCC = null;
 function fcRender(c){
   FCC = c;
   const all = c.cards.map((x, k) => k);
-  if (!FC || FC.key !== c.name) FC = {key: c.name, order: all, i: 0, back: false, only: false};
-  const again = all.filter(k => MARK[cardId(c, c.cards[k])] === 'r');
-  let list = FC.only ? FC.order.filter(k => again.includes(k)) : FC.order;
+  if (!FC || FC.key !== c.name) FC = {key: c.name, order: all, i: 0, back: false, only: false, done: false};
+  const mk = k => MARK[cardId(c, c.cards[k])];
+  const again = all.filter(k => mk(k) === 'r'), known = all.filter(k => mk(k) === 'k');
+  const list = FC.only ? FC.order.filter(k => mk(k) === 'r') : FC.order;
+  FC.list = list;
   const box = $('fcbox');
   const tools = `<div class="fctools"><button data-fc="shuffle">Shuffle</button><button data-fc="order">In order</button>` +
-    `<button data-fc="only" class="${FC.only ? 'on' : ''}">Review again only (${again.length})</button></div>`;
-  if (!list.length){ box.innerHTML = tools + '<p class="none">No cards marked “Review again”.</p>'; return; }
+    `<button data-fc="only" class="${FC.only ? 'on' : ''}">Review again only (${again.length})</button>` +
+    `<button data-fc="reset" ${again.length || known.length ? '' : 'disabled'}>Reset marks</button></div>`;
+  if (FC.done || !list.length){   // end of the deck: summary
+    const endHTML = `<div class="fcard fcend"><div class="fcside">${list.length ? 'Done' : 'No cards'}</div>` +
+      `<div class="fctext">${list.length ? `Got it ${known.length} · Review again ${again.length}` : 'No cards marked “Review again”.'}</div></div>` +
+      `<div class="fcnav">${again.length ? `<button data-fc="againonly" class="again">Review the ${again.length} again</button>` : ''}<button data-fc="restart">Start over</button></div>`;
+    box.innerHTML = tools + (list.length ? '<div class="fcwrap"><div class="fcmain">' + endHTML + '</div>' + fcList(c, list) + '</div>' : endHTML);
+    return;
+  }
   if (FC.i >= list.length) FC.i = list.length - 1;
-  const k = list[FC.i], x = c.cards[k], m = MARK[cardId(c, x)];
-  box.innerHTML = tools + `<div class="fcpos">${FC.i + 1} / ${list.length}${m ? ` · <span class="fcm ${m}">${m === 'k' ? 'Got it' : 'Review again'}</span>` : ''}</div>` +
+  const k = list[FC.i], x = c.cards[k], m = mk(k);
+  box.innerHTML = tools + `<div class="fcwrap"><div class="fcmain"><div class="fcpos">${FC.i + 1} / ${list.length}${m ? ` · <span class="fcm ${m}">${m === 'k' ? 'Got it' : 'Review again'}</span>` : ''}</div>` +
     `<div class="fcard${FC.back ? ' back' : ''}" data-fc="flip"><div class="fcside">${FC.back ? 'Answer' : 'Term / Question'}</div><div class="fctext">${FC.back ? x[1] : x[0]}</div><div class="fchint">${FC.back ? '' : 'Tap to flip'}</div></div>` +
-    `<div class="fcnav"><button data-fc="prev" ${FC.i ? '' : 'disabled'}>‹ Prev</button><button data-fc="again" class="again">Review again</button><button data-fc="know" class="know">Got it</button><button data-fc="next" ${FC.i + 1 < list.length ? '' : 'disabled'}>Next ›</button></div>`;
+    `<div class="fcnav"><button data-fc="prev" ${FC.i ? '' : 'disabled'}>‹ Prev</button><button data-fc="again" class="again">Review again</button><button data-fc="know" class="know">Got it</button><button data-fc="next">${FC.i + 1 < list.length ? 'Next ›' : 'Finish'}</button></div></div>` +
+    fcList(c, list) + '</div>';
+}
+// card list beside the card: jump to any card; dot = mark (user 2026-12-06 16:25)
+function fcList(c, list){
+  return '<ol class="fclist">' + list.map((k, n) => { const m = MARK[cardId(c, c.cards[k])];
+    return `<li><button data-fc="j${n}" class="${n === FC.i && !FC.done ? 'on' : ''}"><span class="fcn">${n + 1}</span><span class="fct">${c.cards[k][0]}</span><i class="dot ${m || ''}"></i></button></li>`; }).join('') + '</ol>';
 }
 function fcAct(a){
   const c = FCC; if (!c || !FC) return;
-  const list = FC.only ? FC.order.filter(k => MARK[cardId(c, c.cards[k])] === 'r') : FC.order;
-  const x = c.cards[list[FC.i]];
-  if (a === 'flip') FC.back = !FC.back;
+  const list = FC.list || [], x = c.cards[list[FC.i]];
+  const fresh = () => { FC.i = 0; FC.back = false; FC.done = false; };
+  const step = () => { FC.back = false; if (FC.i + 1 < list.length) FC.i++; else FC.done = true; };
+  if (/^j\d+$/.test(a)){ FC.i = +a.slice(1); FC.back = false; FC.done = false; }
+  else if (a === 'flip') FC.back = !FC.back;
   else if (a === 'prev'){ FC.i = Math.max(0, FC.i - 1); FC.back = false; }
-  else if (a === 'next'){ FC.i = Math.min(list.length - 1, FC.i + 1); FC.back = false; }
+  else if (a === 'next') step();
   else if (a === 'know' || a === 'again'){
     if (x){ MARK[cardId(c, x)] = a === 'know' ? 'k' : 'r'; saveMark(); }
-    if (!(FC.only && a === 'know')) FC.i = Math.min(list.length - 1, FC.i + 1);   // in "review again only", a known card leaves the list
-    FC.back = false;
+    if (FC.only && a === 'know'){ FC.back = false; if (FC.i >= list.length - 1) FC.done = true; }   // a known card leaves the "review again" list
+    else step();
   }
-  else if (a === 'shuffle'){ const o = c.cards.map((_, k) => k); for (let i = o.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } FC.order = o; FC.i = 0; FC.back = false; }
-  else if (a === 'order'){ FC.order = c.cards.map((_, k) => k); FC.i = 0; FC.back = false; }
-  else if (a === 'only'){ FC.only = !FC.only; FC.i = 0; FC.back = false; }
+  else if (a === 'shuffle'){ const o = c.cards.map((_, k) => k); for (let i = o.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } FC.order = o; FC.only = false; fresh(); }   // shuffle and in-order always show all cards
+  else if (a === 'order'){ FC.order = c.cards.map((_, k) => k); FC.only = false; fresh(); }
+  else if (a === 'only'){ FC.only = !FC.only; fresh(); }
+  else if (a === 'againonly'){ FC.only = true; fresh(); }
+  else if (a === 'restart'){ FC.only = false; fresh(); }
+  else if (a === 'reset'){ c.cards.forEach(y => delete MARK[cardId(c, y)]); saveMark(); FC.only = false; fresh(); }
   fcRender(c);
 }
 function show(){
