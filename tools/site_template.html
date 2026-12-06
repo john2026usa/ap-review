@@ -6,7 +6,7 @@
 <title>__PAGETITLE__</title>
 <!-- Layout and quiz adapted from sw-review/tools/site_template.html; shared UI rules: Obsidian/Site/shared/ui-principles.md -->
 <style>
-:root{--bg:#faf9f6;--panel:#fff;--ink:#1f2328;--muted:#6b7280;--line:#e5e2dc;--accent:#2f6f5e;--accent-soft:#e6f0ec;--tag:#f1efe9;--bad:#b3261e;--side:300px;--head:100px}
+:root{--bg:#faf9f6;--panel:#fff;--ink:#1f2328;--muted:#6b7280;--line:#e5e2dc;--accent:#2f6f5e;--accent-soft:#e6f0ec;--tag:#f1efe9;--bad:#b3261e;--side:232px;--head:100px}
 @media (prefers-color-scheme:dark){:root{--bg:#16181b;--panel:#1d2024;--ink:#e7e5e0;--muted:#9aa0a6;--line:#2e3237;--accent:#7cc4ad;--accent-soft:#1f3530;--tag:#262a2f;--bad:#f28b82}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -35,7 +35,7 @@ nav{width:var(--side);flex:none;display:flex;flex-direction:column;border-right:
 .cat .n{font-weight:400}
 .items{display:none;padding-left:10px}
 .cat.open + .items{display:block}
-#list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.45}
+#list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.4}
 #list a:hover{background:var(--tag)}
 #list a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -136,7 +136,7 @@ table.md tr:last-child td{border-bottom:0}
 .ddmenu a.touch{display:none}
 @media (hover:none){.ddmenu a.touch{display:block;color:var(--muted)}}
 /* side menu: chapter title, rule, concepts */
-#list a.chhead{font-weight:700;font-size:15px;padding:8px 10px;background:none}
+#list a.chhead{font-weight:700;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);padding:8px 10px 6px;background:none}   /* Overview: small caps label, unlike the concepts (user 17:52) */
 #list a.chhead:hover{background:none;color:var(--accent)}
 #list a.chhead.on{color:var(--accent)}   /* no green background (user 2026-12-06 16:25) */
 hr.chrule{border:0;border-top:1px solid var(--line);margin:6px 10px 8px}
