@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""Build the AP2 review site (index.html) from the concept notes in the AP vault.
+
+Reads  <AP>/output/concepts/Exam <N>/CH<NN> <Title>/<order>_<Concept>.md
+       (format: AP/claude/question-format.md)
+Writes index.html in the repo root (one page, data embedded; standard library only).
+
+Published: concept name, aliases, Key Points, questions (stem, options, answer, explanation).
+Not published: Textbook Details, Source links, status, and questions with `verified: flagged`.
+
+Usage:  python3 tools/build_site.py [--ap PATH]
+"""
+import argparse, datetime, html, json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+DEFAULT_AP = os.path.expanduser('~/Library/CloudStorage/OneDrive-montgomerycollege.edu/Obsidian/AP')
+
+TITLE = 'AP2 Review'          # site title (shown with a beta tag)
+BETA = 'beta'
+EXAMS = [1, 2, 3, 4]          # top bar order; exams without notes show as "Coming soon"
+LEVEL = {1: 'Recall', 2: 'Understand', 3: 'Apply'}   # difficulty 1/2/3 (question-format.md)
+
+
+def inline(s):
+    """Markdown inline -> safe HTML: **bold**, *italic*; everything else escaped."""
+    s = html.escape(s, quote=False)
+    s = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', s)
+    s = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'<i>\1</i>', s)
+    s = re.sub(r'\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]', lambda m: m.group(2) or m.group(1), s)
+    return s
+
+
+def frontmatter(text):
+    m = re.match(r'---\n(.*?)\n---\n', text, re.S)
+    if not m:
+        return {}, text
+    fm = {}
+    for line in m.group(1).splitlines():
+        k, _, v = line.partition(':')
+        v = v.strip()
+        if v.startswith('['):
+            try:
+                v = json.loads(v)
+            except ValueError:
+                v = [x.strip().strip('"\'') for x in v.strip('[]').split(',') if x.strip()]
+        else:
+            v = v.strip('"\'')
+        fm[k.strip()] = v
+    return fm, text[m.end():]
+
+
+def section(body, name):
+    m = re.search(r'^## ' + re.escape(name) + r'\s*\n(.*?)(?=^## |\Z)', body, re.S | re.M)
+    return m.group(1) if m else ''
+
+
+def parse_questions(block, path):
+    qs, skipped = [], []
+    for part in re.split(r'^### Q\d+\s*$', block, flags=re.M)[1:]:
+        meta = dict(re.findall(r'^- (\w+):\s*(.*?)\s*$', part, re.M))
+        rest = re.sub(r'^- \w+:.*$', '', part, flags=re.M).strip()
+        ans = re.search(r'^\*\*Answer:\*\*\s*([A-D])', rest, re.M)
+        exp = re.search(r'^\*\*Explanation:\*\*\s*(.+?)\s*$', rest, re.M)
+        head = re.split(r'^\*\*Answer:\*\*', rest, flags=re.M)[0].strip()
+        opts = re.findall(r'^([A-D])\.\s*(.+?)\s*$', head, re.M)
+        stem = re.split(r'^A\.\s', head, flags=re.M)[0].strip()
+        qid = meta.get('id', '?')
+        if meta.get('verified') == 'flagged':
+            skipped.append(qid); continue
+        if meta.get('type', 'mc') != 'mc' or len(opts) != 4 or not ans or not stem:
+            print(f'  ! skipped malformed question {qid} in {os.path.basename(path)}', file=sys.stderr)
+            skipped.append(qid); continue
+        qs.append({'id': qid, 'lv': int(meta.get('difficulty', 0) or 0), 'q': inline(stem),
+                   'opts': [[k, inline(t)] for k, t in opts], 'a': ans.group(1),
+                   'exp': inline(exp.group(1)) if exp else ''})
+    return qs, skipped
+
+
+def read_vault(ap):
+    root = os.path.join(ap, 'output', 'concepts')
+    exams, flagged = {}, []
+    for ed in sorted(os.listdir(root)):
+        m = re.match(r'Exam (\d+)$', ed)
+        if not m:
+            continue
+        en = int(m.group(1))
+        chapters = []
+        for cd in sorted(os.listdir(os.path.join(root, ed))):
+            cm = re.match(r'CH(\d+)\s+(.+)$', cd)
+            if not cm:
+                continue
+            concepts = []
+            for fn in os.listdir(os.path.join(root, ed, cd)):
+                fm_ = re.match(r'(\d+)_(.+)\.md$', fn)
+                if not fm_:
+                    continue
+                path = os.path.join(root, ed, cd, fn)
+                fm, body = frontmatter(open(path, encoding='utf-8').read())
+                points = [inline(l[2:].strip()) for l in section(body, 'Key Points').splitlines() if l.startswith('- ')]
+                qs, skip = parse_questions(section(body, 'Questions'), path)
+                flagged += skip
+                concepts.append({'order': int(fm_.group(1)), 'name': fm.get('concept') or fm_.group(2),
+                                 'aliases': fm.get('aliases') or [], 'points': points, 'qs': qs})
+            concepts.sort(key=lambda c: c['order'])
+            chapters.append({'num': int(cm.group(1)), 'title': cm.group(2), 'concepts': concepts})
+        chapters.sort(key=lambda c: c['num'])
+        exams[en] = chapters
+    return exams, flagged
+
+
+def main():
+    ap_ = argparse.ArgumentParser()
+    ap_.add_argument('--ap', default=DEFAULT_AP, help='path to the Obsidian AP vault')
+    a = ap_.parse_args()
+    exams, flagged = read_vault(a.ap)
+    data = {'title': TITLE, 'beta': BETA, 'levels': LEVEL,
+            'updated': datetime.date.today().strftime('%d-%m-%Y'),
+            'exams': [{'n': n, 'chapters': exams.get(n, [])} for n in EXAMS]}
+    tpl = open(os.path.join(HERE, 'site_template.html'), encoding='utf-8').read()
+    js = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+    out = tpl.replace('__DATA__', js).replace('__PAGETITLE__', TITLE)
+    open(os.path.join(REPO, 'index.html'), 'w', encoding='utf-8').write(out)
+    nq = sum(len(c['qs']) for ch in exams.values() for x in ch for c in x['concepts'])
+    nc = sum(len(x['concepts']) for ch in exams.values() for x in ch)
+    print(f'index.html: {nc} concepts, {nq} questions; not published (flagged): {len(flagged)} {flagged}')
+
+
+if __name__ == '__main__':
+    main()
