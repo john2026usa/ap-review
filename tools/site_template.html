@@ -53,8 +53,12 @@ h2{font-size:18px;margin:36px 0 14px;padding-bottom:6px;border-bottom:2px solid 
 .points{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px 14px 36px;margin:0}
 .points li{margin:4px 0}
 .q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:14px}
-.lv{display:inline-block;font-size:12px;border-radius:6px;padding:0 8px;margin-bottom:6px;background:var(--tag);color:var(--muted)}
-.qfrom{font-size:12px;color:var(--muted);margin-left:6px}
+.qfrom{font-size:12px;color:var(--muted);margin-bottom:4px}
+.ov h2{margin:32px 0 10px}
+.ov h2 a{color:var(--ink);text-decoration:none}
+.ov h2 a:hover{color:var(--accent)}
+.ov ul{margin:0;padding-left:1.4em}
+.ov li{margin:4px 0}
 .stem b.num{color:var(--muted);margin-right:6px}
 .opts{list-style:none;margin:8px 0 0;padding:0}
 .opts li{padding:2px 6px 2px 2.2em;text-indent:-1.6em;cursor:pointer;border-radius:6px}
@@ -108,7 +112,8 @@ body.nonav #menuBtn{display:none!important}
  main{padding:20px 16px 60px}
  .title{font-size:24px}
 }
-@media (max-width:600px){nav{width:min(260px,72vw)}}
+#menuBtn{white-space:nowrap;flex:none}
+@media (max-width:600px){nav{width:min(260px,72vw)} .bar{gap:10px} .bar h1{font-size:15px;white-space:nowrap} .bar h1 .beta{margin-left:5px}}
 </style>
 </head>
 <body>
@@ -129,6 +134,7 @@ const fmt = n => Number(n).toLocaleString('en-US');
 const content = $('content'), main = $('main'), list = $('list'), nav = $('nav');
 // questions keep a pointer to their chapter and concept
 for (const e of D.exams) for (const ch of e.chapters) for (const c of ch.concepts) for (const x of c.qs){ x.ch = ch.num; x.c = c.name; }
+D.exams = D.exams.filter(e => e.chapters.length);   // exams without notes are hidden (user 2026-12-06 15:42)
 const EX = Object.fromEntries(D.exams.map(e => [e.n, e]));
 const qsOf = cs => cs.flatMap(c => c.qs);
 const chQs = ch => qsOf(ch.concepts);
@@ -154,22 +160,22 @@ const cur = () => {
 function header(){
   $('siteTitle').innerHTML = esc(D.title) + `<span class="beta">${esc(D.beta)}</span>`;
   $('subjects').innerHTML = `<a href="#" class="${S.ex ? '' : 'on'}">Home</a>` +
-    D.exams.map(e => `<a href="${link({ex: e.n})}" class="${S.ex === e.n ? 'on' : ''}${e.chapters.length ? '' : ' empty'}">Exam ${e.n}</a>`).join('');
+    D.exams.map(e => `<a href="${link({ex: e.n})}" class="${S.ex === e.n ? 'on' : ''}">Exam ${e.n}</a>`).join('');
 }
 const openCh = new Set();
 function renderList(e){
   if (S.ch) openCh.add(S.ch);
   list.innerHTML = e.chapters.map(ch => {
     const open = openCh.has(ch.num);
-    return `<button class="cat${open ? ' open' : ''}${S.ch === ch.num && !S.c ? ' on' : ''}" data-ch="${ch.num}"><span><span class="arrow">▸</span>CH${ch.num} ${esc(ch.title)}</span><span class="n">${fmt(chQs(ch).length)}</span></button><div class="items">` +
+    return `<button class="cat${open ? ' open' : ''}${S.ch === ch.num && !S.c ? ' on' : ''}" data-ch="${ch.num}"><span><span class="arrow">▸</span>${esc(ch.title)}</span></button><div class="items">` +
       `<a href="${link({ex: e.n, ch: ch.num})}" class="${S.ch === ch.num && !S.c ? 'active' : ''}"><span>Chapter overview</span></a>` +
-      ch.concepts.map(c => `<a href="${link({ex: e.n, ch: ch.num, c: c.name})}" class="${S.ch === ch.num && S.c === c.name ? 'active' : ''}"><span>${c.order}. ${esc(c.name)}</span><span class="n">${fmt(c.qs.length)}</span></a>`).join('') + '</div>';
+      ch.concepts.map(c => `<a href="${link({ex: e.n, ch: ch.num, c: c.name})}" class="${S.ch === ch.num && S.c === c.name ? 'active' : ''}"><span>${c.order}. ${esc(c.name)}</span></a>`).join('') + '</div>';
   }).join('');
 }
 
 /* ---------- questions: tap an option to answer; Answer shows answer + explanation ---------- */
 function q(x, i, quiz, from){
-  return `<div class="q" data-id="${esc(x.id)}"><span class="lv">${esc(D.levels[x.lv] || '')}</span>${from ? `<span class="qfrom">CH${x.ch} · ${esc(x.c)}</span>` : ''}` +
+  return `<div class="q" data-id="${esc(x.id)}">${from ? `<div class="qfrom">${esc(x.c)}</div>` : ''}` +
     `<div class="stem"><b class="num">${i}.</b>${x.q}</div><ul class="opts" data-a="${x.a}">` +
     x.opts.map(([k, t]) => `<li data-k="${k}">${k}. ${t}</li>`).join('') + '</ul>' +
     (quiz ? '' : '<button class="ansbtn">Answer</button>') + '<div class="ans" hidden></div></div>';
@@ -194,7 +200,7 @@ function unmark(qd){
 let QZ = null;
 const scopeName = () => { const {e, ch, c} = cur(); return c ? 'concept' : ch ? 'chapter' : e ? 'exam' : 'all'; };
 function pool(){ const {e, ch, c} = cur(); return c ? c.qs.slice() : ch ? chQs(ch) : e ? exQs(e) : ALLQ.slice(); }
-const quizBtn = k => k ? `<div class="qzrow"><button class="qzbtn" data-qz="1">Random quiz</button><span>${Math.min(QN, k)} of ${fmt(k)} questions in this ${scopeName()}</span></div>` : '';
+const quizBtn = k => k ? `<div class="qzrow"><button class="qzbtn" data-qz="1">Random quiz</button></div>` : '';
 function quiz(){
   const key = location.hash;
   if (!QZ || QZ.key !== key){
@@ -203,7 +209,7 @@ function quiz(){
     QZ = {key, list: p.slice(0, QN), i: 0, right: 0, wrong: [], picked: false};
   }
   const {e, ch, c} = cur(), N = QZ.list.length;
-  const scope = c ? esc(c.name) : ch ? `CH${ch.num} ${esc(ch.title)}` : `Exam ${e.n}`;
+  const scope = c ? esc(c.name) : ch ? esc(ch.title) : `Exam ${e.n}`;
   let h = `<div class="title">Random Quiz</div><div class="meta">${scope}</div>`;
   if (QZ.i < N){
     h += `<div class="qzhead"><span>Question ${QZ.i + 1} of ${N}</span><span>Correct: ${QZ.right}</span></div><div class="qzprog"><i style="width:${QZ.i / N * 100}%"></i></div>`;
@@ -221,34 +227,30 @@ function quiz(){
 
 /* ---------- pages ---------- */
 function home(){
-  const live = D.exams.filter(e => e.chapters.length);
-  let h = `<p class="intro">A review bank for Anatomy &amp; Physiology II (AP2). Each chapter is organized into key concepts based on the course study guide, and each concept has practice multiple-choice questions. Answer them one by one, check the explanations, or take a random quiz to test yourself. Questions and explanations are written for review only.</p>`;
-  h += `<div class="headline"><b>${fmt(ALLQ.length)}</b><span class="lab">practice questions</span></div><div class="cards">`;
-  for (const e of D.exams){
-    if (!e.chapters.length){ h += `<div class="card"><h3>Exam ${e.n}</h3><div class="building">Coming soon (last updated: ${D.updated})</div></div>`; continue; }
-    h += `<div class="card"><h3><a href="${link({ex: e.n})}">Exam ${e.n}</a></h3><div class="cnt">${e.chapters.length} chapters · ${fmt(exQs(e).length)} questions</div><ol>` +
-      e.chapters.map(ch => `<li><a href="${link({ex: e.n, ch: ch.num})}">CH${ch.num} ${esc(ch.title)}</a><span class="n">${fmt(chQs(ch).length)}</span></li>`).join('') + '</ol></div>';
-  }
-  h += '</div>';
-  content.innerHTML = h;
+  let h = `<p class="intro">A review bank for Anatomy &amp; Physiology II. Each chapter is organized into key concepts based on the course study guide, and each concept has practice multiple-choice questions. Answer them one by one, check the explanations, or take a random quiz to test yourself. Questions and explanations are written for review only.</p><div class="cards">`;
+  for (const e of D.exams)
+    h += `<div class="card"><h3><a href="${link({ex: e.n})}">Exam ${e.n}</a></h3><ol>` +
+      e.chapters.map(ch => `<li><a href="${link({ex: e.n, ch: ch.num})}">${esc(ch.title)}</a></li>`).join('') + '</ol></div>';
+  content.innerHTML = h + '</div>';
   document.title = D.title;
 }
 function examHome(e){
-  let h = `<div class="title">Exam ${e.n}</div><div class="stats"><div><b>${e.chapters.length}</b>Chapters</div><div><b>${fmt(e.chapters.reduce((s, ch) => s + ch.concepts.length, 0))}</b>Concepts</div><div><b>${fmt(exQs(e).length)}</b>Questions</div></div>${quizBtn(exQs(e).length)}<h2>Chapters and Concepts</h2><div class="cards">`;
-  h += e.chapters.map(ch => `<div class="card"><h3><a href="${link({ex: e.n, ch: ch.num})}">CH${ch.num} ${esc(ch.title)}</a></h3><ol>` +
-    ch.concepts.map(c => `<li><a href="${link({ex: e.n, ch: ch.num, c: c.name})}">${esc(c.name)}</a><span class="n">${fmt(c.qs.length)}</span></li>`).join('') + '</ol></div>').join('');
+  let h = `<div class="title">Exam ${e.n}</div>${quizBtn(exQs(e).length)}<h2>Chapters and Concepts</h2><div class="cards">`;
+  h += e.chapters.map(ch => `<div class="card"><h3><a href="${link({ex: e.n, ch: ch.num})}">${esc(ch.title)}</a></h3><ol>` +
+    ch.concepts.map(c => `<li><a href="${link({ex: e.n, ch: ch.num, c: c.name})}">${esc(c.name)}</a></li>`).join('') + '</ol></div>').join('');
   content.innerHTML = h + '</div>';
   document.title = `Exam ${e.n} | ${D.title}`;
 }
-function chapterHome(e, ch){
-  let h = `<div class="title">CH${ch.num} ${esc(ch.title)}</div><div class="meta">Exam ${e.n} · ${ch.concepts.length} concepts · ${fmt(chQs(ch).length)} questions</div>${quizBtn(chQs(ch).length)}<h2>Concepts</h2><div class="cards">`;
-  h += ch.concepts.map(c => `<div class="card"><h3><a href="${link({ex: e.n, ch: ch.num, c: c.name})}">${c.order}. ${esc(c.name)}</a></h3><div class="cnt">${fmt(c.qs.length)} questions</div></div>`).join('');
-  content.innerHTML = h + '</div>';
-  document.title = `CH${ch.num} ${ch.title} | ${D.title}`;
+function chapterHome(e, ch){   // chapter overview: concept title, rule, key points (user 2026-12-06 15:38; no cards)
+  let h = `<div class="title">${esc(ch.title)}</div><div class="meta">Exam ${e.n}</div>${quizBtn(chQs(ch).length)}`;
+  h += ch.concepts.map(c => `<section class="ov"><h2><a href="${link({ex: e.n, ch: ch.num, c: c.name})}">${esc(c.name)}</a></h2>` +
+    (c.points.length ? '<ul>' + c.points.map(p => `<li>${p}</li>`).join('') + '</ul>' : '') + '</section>').join('');
+  content.innerHTML = h;
+  document.title = `${ch.title} | ${D.title}`;
 }
 let tab = 'pts';
 function conceptPage(e, ch, c){
-  let h = `<div class="title">${esc(c.name)}</div><div class="meta"><a href="${link({ex: e.n, ch: ch.num})}">CH${ch.num} ${esc(ch.title)}</a> · Exam ${e.n}</div>`;
+  let h = `<div class="title">${esc(c.name)}</div><div class="meta"><a href="${link({ex: e.n, ch: ch.num})}">${esc(ch.title)}</a> · Exam ${e.n}</div>`;
   if (c.aliases.length) h += '<div class="aliases">' + c.aliases.map(a => `<span>${esc(a)}</span>`).join('') + '</div>';
   h += quizBtn(c.qs.length);
   h += `<div class="tabs"><button data-tab="pts" class="${tab === 'pts' ? 'on' : ''}">Key Points</button><button data-tab="qs" class="${tab === 'qs' ? 'on' : ''}">Questions<small>${fmt(c.qs.length)}</small></button></div>`;
@@ -263,8 +265,7 @@ function show(){
   document.body.classList.toggle('nonav', !e || !e.chapters.length);
   nav.classList.remove('open');
   if (!e){ home(); main.scrollTop = 0; return; }
-  if (!e.chapters.length){ content.innerHTML = `<div class="title">Exam ${e.n}</div><p class="building">Coming soon (last updated: ${D.updated})</p>`; return; }
-  renderList(e);
+    renderList(e);
   if (S.qz){ quiz(); return; }
   if (c) conceptPage(e, ch, c); else if (ch) chapterHome(e, ch); else examHome(e);
   main.scrollTop = 0;

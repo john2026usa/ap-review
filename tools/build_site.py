@@ -10,16 +10,15 @@ Not published: Textbook Details, Source links, status, and questions with `verif
 
 Usage:  python3 tools/build_site.py [--ap PATH]
 """
-import argparse, datetime, html, json, os, re, sys
+import argparse, html, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 DEFAULT_AP = os.path.expanduser('~/Library/CloudStorage/OneDrive-montgomerycollege.edu/Obsidian/AP')
 
-TITLE = 'AP2 Review'          # site title (shown with a beta tag)
+TITLE = 'Anatomy & Physiology Review'          # site title (shown with a beta tag)
 BETA = 'beta'
-EXAMS = [1, 2, 3, 4]          # top bar order; exams without notes show as "Coming soon"
-LEVEL = {1: 'Recall', 2: 'Understand', 3: 'Apply'}   # difficulty 1/2/3 (question-format.md)
+EXAMS = [1, 2, 3, 4]          # top bar order; exams without notes are hidden
 
 
 def inline(s):
@@ -114,8 +113,7 @@ def main():
     ap_.add_argument('--ap', default=DEFAULT_AP, help='path to the Obsidian AP vault')
     a = ap_.parse_args()
     exams, flagged = read_vault(a.ap)
-    data = {'title': TITLE, 'beta': BETA, 'levels': LEVEL,
-            'updated': datetime.date.today().strftime('%d-%m-%Y'),
+    data = {'title': TITLE, 'beta': BETA,
             'exams': [{'n': n, 'chapters': exams.get(n, [])} for n in EXAMS]}
     tpl = open(os.path.join(HERE, 'site_template.html'), encoding='utf-8').read()
     js = json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
