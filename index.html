@@ -127,7 +127,7 @@ hr.chrule{border:0;border-top:1px solid var(--line);margin:6px 10px 8px}
 .fctools button,.fcnav button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 14px;font:inherit;font-size:14px;cursor:pointer}
 .fctools button.on{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
 .fcpos{font-size:13px;color:var(--muted);margin-bottom:8px}
-.fcm.k{color:var(--accent)}.fcm.r{color:var(--bad)}
+.fcm.k{color:var(--accent)}
 .fcard{min-height:200px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px 24px;cursor:pointer;user-select:none;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .fcard.back{background:var(--accent-soft);border-color:transparent}
 .fcside{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
@@ -136,22 +136,31 @@ hr.chrule{border:0;border-top:1px solid var(--line);margin:6px 10px 8px}
 .fcnav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
 .fcnav button:disabled,.fctools button:disabled{opacity:.4;cursor:default}
 .fcard.fcend{cursor:default}
-.fcnav .know{border-color:var(--accent);color:var(--accent)}
-.fcnav .again{border-color:var(--bad);color:var(--bad)}
-.fcwrap{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:20px;align-items:start}
+.fcnav .again{border-color:var(--tagc);color:var(--tagc)}
+.fcwrap{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;align-items:start}
 .fcwrap .fctools{flex-direction:column;flex-wrap:nowrap;margin:30px 0 0;gap:8px}
 .fcwrap .fctools button{width:100%;text-align:center;padding:6px 12px}
 .fcnav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}   /* same width as the card */
+.fcnav.arrows{display:flex;justify-content:center;gap:12px}
+.fcnav.arrows button{width:64px}
+.fcnav .arrow{font-size:22px;line-height:1;padding:3px 8px}
+.fcard{position:relative}
+.fctag{position:absolute;top:10px;right:12px;border:0;background:none;padding:4px;cursor:pointer;color:var(--muted);line-height:0}
+.fctag svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.fctag:hover{color:var(--tagc)}
+.fctag.on{color:var(--tagc)}
+.fctag.on svg{fill:currentColor}
+:root{--tagc:#c27c0e}
+@media (prefers-color-scheme:dark){:root{--tagc:#f0b44c}}
 .fcnav.two{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 .fcnav button{width:100%;padding:6px 8px}
 .fcprog{display:flex;gap:4px;margin-top:16px}
 .fcprog button{flex:1;min-width:0;height:28px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;font:inherit;font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer;padding:0}
 .fcprog button.past{background:var(--accent-soft);color:var(--accent);border-color:transparent}
-.fcprog button.k{background:var(--accent);color:#fff;border-color:var(--accent)}
-.fcprog button.r{background:var(--bad);color:#fff;border-color:var(--bad)}
+.fcprog button.r{background:var(--tagc);color:#fff;border-color:var(--tagc)}
 .fcprog button.on{outline:2px solid var(--accent);outline-offset:1px;color:var(--ink);font-weight:700}
 @media (max-width:820px){.fcwrap{grid-template-columns:1fr}.fcwrap .fctools{flex-direction:row;flex-wrap:wrap;margin:0;order:-1}.fcwrap .fctools button{width:auto}}
-@media (max-width:600px){.fcnav{grid-template-columns:repeat(2,1fr)}}
+
 .tabs button{white-space:nowrap}
 @media (max-width:600px){.tabs button{padding:8px 10px;font-size:15px}}
 @media (max-width:820px){
@@ -335,27 +344,27 @@ function fcRender(c){
   const all = c.cards.map((x, k) => k);
   if (!FC || FC.key !== c.name) FC = {key: c.name, order: all, i: 0, back: false, only: false, done: false};
   const mk = k => MARK[cardId(c, c.cards[k])];
-  const again = all.filter(k => mk(k) === 'r'), known = all.filter(k => mk(k) === 'k');
+  const again = all.filter(k => mk(k) === 'r');   // only bookmarks are kept (Got it removed, user 2026-12-06 17:02)
   const list = FC.only ? FC.order.filter(k => mk(k) === 'r') : FC.order;
   FC.list = list;
   const box = $('fcbox');
   // layout (user 2026-12-06 16:48): card + buttons + numbered progress on the left; deck tools stacked on the right
   const tools = `<div class="fctools"><button data-fc="shuffle">Shuffle</button><button data-fc="order">In order</button>` +
-    `<button data-fc="only" class="${FC.only ? 'on' : ''}">Review again only (${again.length})</button>` +
-    `<button data-fc="reset" ${again.length || known.length ? '' : 'disabled'}>Reset marks</button></div>`;
-  const wrap = main => `<div class="fcwrap"><div class="fcmain">${main}</div>${tools}</div>`;
+    `<button data-fc="only" class="${FC.only ? 'on' : ''}">Tagged only (${again.length})</button>` +
+    `<button data-fc="reset" ${again.length ? '' : 'disabled'}>Reset</button></div>`;
+  const wrap = main => `<div class="fcwrap">${tools}<div class="fcmain">${main}</div></div>`;   // tools on the left (user 2026-12-06 16:55)
   if (FC.done || !list.length){   // end of the deck: summary
     box.innerHTML = wrap(`<div class="fcpos">&nbsp;</div><div class="fcard fcend"><div class="fcside">${list.length ? 'Done' : 'No cards'}</div>` +
-      `<div class="fctext">${list.length ? `Got it ${known.length} · Review again ${again.length}` : 'No cards marked “Review again”.'}</div></div>` +
-      `<div class="fcnav two">${again.length ? `<button data-fc="againonly" class="again">Review the ${again.length} again</button>` : ''}<button data-fc="restart">Start over</button></div>` +
+      `<div class="fctext">${list.length ? (again.length ? `Tagged ${again.length}` : 'All cards reviewed') : 'No tagged cards.'}</div></div>` +
+      `<div class="fcnav two">${again.length ? `<button data-fc="againonly" class="again">Review ${again.length} tagged</button>` : ''}<button data-fc="restart">Start over</button></div>` +
       (list.length ? fcProg(c, list) : ''));
     return;
   }
   if (FC.i >= list.length) FC.i = list.length - 1;
   const k = list[FC.i], x = c.cards[k], m = mk(k);
-  box.innerHTML = wrap(`<div class="fcpos">${FC.i + 1} / ${list.length}${m ? ` · <span class="fcm ${m}">${m === 'k' ? 'Got it' : 'Review again'}</span>` : ''}</div>` +
-    `<div class="fcard${FC.back ? ' back' : ''}" data-fc="flip"><div class="fcside">${FC.back ? 'Answer' : 'Term / Question'}</div><div class="fctext">${FC.back ? x[1] : x[0]}</div><div class="fchint">${FC.back ? '' : 'Tap to flip'}</div></div>` +
-    `<div class="fcnav"><button data-fc="prev" ${FC.i ? '' : 'disabled'}>‹ Prev</button><button data-fc="again" class="again">Review again</button><button data-fc="know" class="know">Got it</button><button data-fc="next">${FC.i + 1 < list.length ? 'Next ›' : 'Finish'}</button></div>` +
+  box.innerHTML = wrap(`<div class="fcpos">${FC.i + 1} / ${list.length}</div>` +
+    `<div class="fcard${FC.back ? ' back' : ''}" data-fc="flip"><button class="fctag${m === 'r' ? ' on' : ''}" data-fc="tag" title="${m === 'r' ? 'Remove bookmark' : 'Bookmark this card'}" aria-label="Bookmark"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg></button><div class="fcside">${FC.back ? 'Answer' : 'Term / Question'}</div><div class="fctext">${FC.back ? x[1] : x[0]}</div><div class="fchint">${FC.back ? '' : 'Tap to flip'}</div></div>` +
+    `<div class="fcnav arrows"><button data-fc="prev" class="arrow" aria-label="Previous" ${FC.i ? '' : 'disabled'}>‹</button><button data-fc="next" class="arrow" aria-label="${FC.i + 1 < list.length ? 'Next' : 'Finish'}">›</button></div>` +
     fcProg(c, list));
 }
 // numbered progress bar under the card: numbers only (no card text); passed cells fill, marks colour them; tap to jump
@@ -369,15 +378,11 @@ function fcAct(a){
   const list = FC.list || [], x = c.cards[list[FC.i]];
   const fresh = () => { FC.i = 0; FC.back = false; FC.done = false; };
   const step = () => { FC.back = false; if (FC.i + 1 < list.length) FC.i++; else FC.done = true; };
-  if (/^j\d+$/.test(a)){ FC.i = +a.slice(1); FC.back = false; FC.done = false; }
+  if (a === 'tag'){ if (x){ const id = cardId(c, x); if (MARK[id] === 'r') delete MARK[id]; else MARK[id] = 'r'; saveMark(); } }   // bookmark toggles, stays on the card
+  else if (/^j\d+$/.test(a)){ FC.i = +a.slice(1); FC.back = false; FC.done = false; }
   else if (a === 'flip') FC.back = !FC.back;
   else if (a === 'prev'){ FC.i = Math.max(0, FC.i - 1); FC.back = false; }
   else if (a === 'next') step();
-  else if (a === 'know' || a === 'again'){
-    if (x){ MARK[cardId(c, x)] = a === 'know' ? 'k' : 'r'; saveMark(); }
-    if (FC.only && a === 'know'){ FC.back = false; if (FC.i >= list.length - 1) FC.done = true; }   // a known card leaves the "review again" list
-    else step();
-  }
   else if (a === 'shuffle'){ const o = c.cards.map((_, k) => k); for (let i = o.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } FC.order = o; FC.only = false; fresh(); }   // shuffle and in-order always show all cards
   else if (a === 'order'){ FC.order = c.cards.map((_, k) => k); FC.only = false; fresh(); }
   else if (a === 'only'){ FC.only = !FC.only; fresh(); }
