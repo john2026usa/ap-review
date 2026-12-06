@@ -165,6 +165,12 @@ hr.chrule{border:0;border-top:1px solid var(--line);margin:6px 10px 8px}
 <!-- Google Analytics 4 (property ap-review; user 2026-12-06) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-EZ2CFNK9ER"></script>
 <script>
+// owner's own visits: open the site once with #notrack on each browser to stop counting it; #track turns it back on (user 2026-12-06 16:41)
+try {
+  if (location.hash === '#notrack') localStorage.setItem('ap-review-notrack', '1');
+  if (location.hash === '#track') localStorage.removeItem('ap-review-notrack');
+  if (localStorage.getItem('ap-review-notrack') === '1') window['ga-disable-G-EZ2CFNK9ER'] = true;   // Google's opt-out flag
+} catch (err) {}
 window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
@@ -285,6 +291,7 @@ function home(){
   for (const e of D.exams)
     h += `<div class="card"><h3><a href="${link({ex: e.n})}">Exam ${e.n}</a></h3><ol>` +
       e.chapters.map(ch => `<li><a href="${link({ex: e.n, ch: ch.num})}">${esc(ch.title)}</a></li>`).join('') + '</ol></div>';
+  if (window['ga-disable-G-EZ2CFNK9ER']) h += '</div><p class="none" style="font-size:13px;margin-top:24px">Analytics is off on this browser.</p><div>';
   content.innerHTML = h + '</div>';
   document.title = D.title;
 }
