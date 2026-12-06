@@ -104,6 +104,24 @@ h2{font-size:18px;margin:36px 0 14px;padding-bottom:6px;border-bottom:2px solid 
 .foot{margin-top:36px;font-size:13px;color:var(--muted)}
 body.nonav nav{display:none}
 body.nonav #menuBtn{display:none!important}
+/* Notes tab: Key Points + In Depth as page text (no card) */
+.notes h2,.depth h2{margin-top:24px}
+ul.kp{margin:0;padding-left:1.3em}
+ul.kp li{margin:5px 0}
+.nox{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.03em;line-height:1.7;vertical-align:2px;background:var(--tag);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+.ov h2 .nox{vertical-align:3px}
+.noxdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:.6;margin-left:6px;vertical-align:2px}
+/* In Depth (concept page, under Key Points) */
+.depth{margin-top:8px}
+.depth h3{font-size:16px;margin:24px 0 8px;color:var(--accent)}
+.depth p{margin:6px 0}
+.depth ul,.depth ol{margin:6px 0;padding-left:1.4em}
+.depth li{margin:3px 0}
+.depth li>ul,.depth li>ol{margin:2px 0}
+table.md{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:8px 0 6px}
+table.md th,table.md td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.md thead th{background:var(--tag);color:var(--muted);font-weight:600;font-size:13px}
+table.md tr:last-child td{border-bottom:0}
 /* exam tab drop-down (hover on desktop, tap on touch screens) */
 .subjects{overflow:visible}
 .dd{position:relative;display:flex}
@@ -155,7 +173,7 @@ hr.chrule{border:0;border-top:1px solid var(--line);margin:6px 10px 8px}
 .fcnav.two{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 .fcnav button{width:100%;padding:6px 8px}
 .fcprog{display:flex;gap:4px;margin-top:16px}
-.fcprog button{flex:1;min-width:0;height:28px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;font:inherit;font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer;padding:0}
+.fcprog button{flex:0 0 calc((100% - (var(--n) - 1) * 4px) / var(--n));min-width:0;height:28px;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:6px;font:inherit;font-size:12px;font-variant-numeric:tabular-nums;cursor:pointer;padding:0}
 .fcprog button.past{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 .fcprog button.r{background:var(--tagc);color:#fff;border-color:var(--tagc)}
 .fcprog button.on{outline:2px solid var(--accent);outline-offset:1px;color:var(--ink);font-weight:700}
@@ -206,11 +224,14 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':
 const fmt = n => Number(n).toLocaleString('en-US');
 const content = $('content'), main = $('main'), list = $('list'), nav = $('nav');
 // questions keep a pointer to their chapter and concept
-for (const e of D.exams) for (const ch of e.chapters) for (const c of ch.concepts) for (const x of c.qs){ x.ch = ch.num; x.c = c.name; }
+for (const e of D.exams) for (const ch of e.chapters) for (const c of ch.concepts) for (const x of c.qs){ x.ch = ch.num; x.c = c.name; x.lec = c.lec; }
+// lecture-only concepts (not on the exam): badge everywhere; left out of exam and chapter quizzes (user 2026-12-06 17:38)
+const NOX = '<span class="nox">Not on exam</span>';
+const nox = c => c.lec ? NOX : '';
 D.exams = D.exams.filter(e => e.chapters.length);   // exams without notes are hidden (user 2026-12-06 15:42)
 const EX = Object.fromEntries(D.exams.map(e => [e.n, e]));
 const qsOf = cs => cs.flatMap(c => c.qs);
-const chQs = ch => qsOf(ch.concepts);
+const chQs = ch => qsOf(ch.concepts).filter(x => !x.lec);
 const exQs = e => e.chapters.flatMap(chQs);
 const ALLQ = D.exams.flatMap(exQs);
 
@@ -242,7 +263,7 @@ function header(){
 // side menu: only the current chapter, not collapsible (user 2026-12-06 16:01)
 function renderList(e, ch){
   list.innerHTML = `<a class="chhead${S.c ? '' : ' on'}" href="${link({ex: e.n, ch: ch.num})}"><span>Overview</span></a><hr class="chrule">` +
-    ch.concepts.map(c => `<a href="${link({ex: e.n, ch: ch.num, c: c.name})}" class="${S.c === c.name ? 'active' : ''}"><span>${esc(cName(c))}</span></a>`).join('');
+    ch.concepts.map(c => `<a href="${link({ex: e.n, ch: ch.num, c: c.name})}" class="${S.c === c.name ? 'active' : ''}"><span>${esc(cName(c))}${c.lec ? '<i class="noxdot" title="Not on exam"></i>' : ''}</span></a>`).join('');
 }
 
 /* ---------- questions: tap an option to answer; Answer shows answer + explanation ---------- */
@@ -310,24 +331,28 @@ function home(){
 function examHome(e){
   let h = `<div class="title">Exam ${e.n}</div>${quizBtn(exQs(e).length)}<h2>Chapters and Concepts</h2><div class="cards">`;
   h += e.chapters.map(ch => `<div class="card"><h3><a href="${link({ex: e.n, ch: ch.num})}">${esc(ch.title)}</a></h3><ol>` +
-    ch.concepts.map(c => `<li><a href="${link({ex: e.n, ch: ch.num, c: c.name})}">${esc(cName(c))}</a></li>`).join('') + '</ol></div>').join('');
+    ch.concepts.map(c => `<li><a href="${link({ex: e.n, ch: ch.num, c: c.name})}">${esc(cName(c))}</a>${nox(c)}</li>`).join('') + '</ol></div>').join('');
   content.innerHTML = h + '</div>';
   document.title = `Exam ${e.n} | ${D.title}`;
 }
 function chapterHome(e, ch){   // chapter overview: concept title, rule, key points (user 2026-12-06 15:38; no cards)
   let h = `<div class="title">${esc(ch.title)}</div><div class="meta">Exam ${e.n}</div>${quizBtn(chQs(ch).length)}`;
-  h += ch.concepts.map(c => `<section class="ov"><h2><a href="${link({ex: e.n, ch: ch.num, c: c.name})}">${esc(c.name)}</a></h2>` +
+  h += ch.concepts.map(c => `<section class="ov"><h2><a href="${link({ex: e.n, ch: ch.num, c: c.name})}">${esc(c.name)}</a>${nox(c)}</h2>` +
     (c.points.length ? '<ul>' + c.points.map(p => `<li>${p}</li>`).join('') + '</ul>' : '') + '</section>').join('');
   content.innerHTML = h;
   document.title = `${ch.title} | ${D.title}`;
 }
 let tab = 'pts';
 function conceptPage(e, ch, c){
-  let h = `<div class="title">${esc(c.name)}</div><div class="meta"><a href="${link({ex: e.n, ch: ch.num})}">${esc(ch.title)}</a> · Exam ${e.n}</div>`;
+  let h = `<div class="title">${esc(c.name)}</div><div class="meta"><a href="${link({ex: e.n, ch: ch.num})}">${esc(ch.title)}</a> · Exam ${e.n}${nox(c)}</div>`;
   h += quizBtn(c.qs.length);
-  h += `<div class="tabs"><button data-tab="pts" class="${tab === 'pts' ? 'on' : ''}">Key Points</button><button data-tab="qs" class="${tab === 'qs' ? 'on' : ''}">Questions<small>${fmt(c.qs.length)}</small></button>${c.cards.length ? `<button data-tab="fc" class="${tab === 'fc' ? 'on' : ''}">Flashcards<small>${fmt(c.cards.length)}</small></button>` : ''}</div>`;
+  h += `<div class="tabs"><button data-tab="pts" class="${tab === 'pts' ? 'on' : ''}">Notes</button>${c.qs.length ? `<button data-tab="qs" class="${tab === 'qs' ? 'on' : ''}">Questions<small>${fmt(c.qs.length)}</small></button>` : ''}${c.cards.length ? `<button data-tab="fc" class="${tab === 'fc' ? 'on' : ''}">Flashcards<small>${fmt(c.cards.length)}</small></button>` : ''}</div>`;
   if (tab === 'fc' && c.cards.length){ content.innerHTML = h + '<div id="fcbox"></div>'; document.title = `${c.name} | ${D.title}`; fcRender(c); return; }
-  if (tab === 'pts') h += c.points.length ? '<ul class="points">' + c.points.map(p => `<li>${p}</li>`).join('') + '</ul>' : '<p class="none">No key points yet.</p>';
+  if (tab === 'pts'){   // key points, then In Depth below (user 2026-12-06 17:23)
+    // Notes = Key Points + In Depth as page text, no box (user 2026-12-06 17:38)
+    h += '<div class="notes"><h2>Key Points</h2>' + (c.points.length ? '<ul class="kp">' + c.points.map(p => `<li>${p}</li>`).join('') + '</ul>' : '<p class="none">No key points yet.</p>') + '</div>';
+    if (c.depth) h += `<div class="depth"><h2>In Depth</h2>${c.depth}</div>`;
+  }
   else h += c.qs.length ? c.qs.map((x, i) => q(x, i + 1, false)).join('') : '<p class="none">No questions yet.</p>';
   content.innerHTML = h;
   document.title = `${c.name} | ${D.title}`;
@@ -369,9 +394,10 @@ function fcRender(c){
 }
 // numbered progress bar under the card: numbers only (no card text); passed cells fill, marks colour them; tap to jump
 function fcProg(c, list){
-  return '<div class="fcprog">' + list.map((k, n) => { const m = MARK[cardId(c, c.cards[k])];
+  // cells keep the full-deck size; in "Tagged only" the others are hidden and the rest sit on the left with their card numbers (user 2026-12-06 17:12)
+  return `<div class="fcprog" style="--n:${c.cards.length}">` + list.map((k, n) => { const m = MARK[cardId(c, c.cards[k])];
     const cls = [n === FC.i && !FC.done ? 'on' : '', FC.done || n < FC.i ? 'past' : '', m || ''].join(' ').trim();
-    return `<button data-fc="j${n}" class="${cls}" title="Card ${n + 1}">${n + 1}</button>`; }).join('') + '</div>';
+    return `<button data-fc="j${n}" class="${cls}" title="Card ${k + 1}">${FC.only ? k + 1 : n + 1}</button>`; }).join('') + '</div>';
 }
 function fcAct(a){
   const c = FCC; if (!c || !FC) return;

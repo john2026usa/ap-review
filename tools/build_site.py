@@ -5,7 +5,8 @@ Reads  <AP>/output/concepts/Exam <N>/CH<NN> <Title>/<order>_<Concept>.md
        (format: AP/claude/question-format.md)
 Writes index.html in the repo root (one page, data embedded; standard library only).
 
-Published: concept name (and `short` from frontmatter for menus), Key Points, questions
+Published: concept name (and `short` from frontmatter for menus), In Depth (Markdown subset, without
+callouts and %% comments), Key Points, questions
 (stem, options, answer, explanation), flashcards (`## Flashcards`, one `front::back` per line).
 Not published: Textbook Details, Source links, status, and questions with `verified: flagged`.
 
@@ -30,6 +31,49 @@ def inline(s):
     s = re.sub(r'(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])', r'<i>\1</i>', s)
     s = re.sub(r'\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]', lambda m: m.group(2) or m.group(1), s)
     return s
+
+
+def md_block(text):
+    """Small Markdown subset for the In Depth section -> HTML: ### headings, nested - / 1. lists,
+    | tables |, paragraphs. Callout lines (>) and Obsidian %% comments %% are dropped."""
+    text = re.sub(r'%%.*?%%', '', text, flags=re.S)
+    lines = [l.rstrip() for l in text.splitlines() if not l.lstrip().startswith('>')]
+    out, stack, i = [], [], 0          # stack of (indent, tag)
+    def close(to=-1):
+        while stack and stack[-1][0] > to:
+            out.append('</li></%s>' % stack.pop()[1])
+    while i < len(lines):
+        l = lines[i]
+        if not l.strip():
+            i += 1; continue
+        m = re.match(r'^(\s*)([-*]|\d+\.)\s+(.*)$', l)
+        if m:
+            ind, tag = len(m.group(1)), ('ol' if m.group(2)[0].isdigit() else 'ul')
+            if stack and stack[-1][0] == ind and stack[-1][1] != tag:
+                close(ind - 1)
+            if not stack or ind > stack[-1][0]:
+                out.append('<%s><li>' % tag); stack.append((ind, tag))
+            else:
+                close(ind); out.append('</li><li>')
+            out.append(inline(m.group(3))); i += 1; continue
+        close()
+        if l.startswith('### '):
+            out.append('<h3>%s</h3>' % inline(l[4:].strip())); i += 1; continue
+        if l.lstrip().startswith('|'):
+            rows = []
+            while i < len(lines) and lines[i].lstrip().startswith('|'):
+                cells = [c.strip() for c in lines[i].strip().strip('|').split('|')]
+                if not all(re.fullmatch(r':?-{2,}:?', c) for c in cells if c):
+                    rows.append(cells)
+                i += 1
+            if rows:
+                h = '<div class="tscroll"><table class="md"><thead><tr>' + ''.join('<th>%s</th>' % inline(c) for c in rows[0]) + '</tr></thead><tbody>'
+                h += ''.join('<tr>' + ''.join('<td>%s</td>' % inline(c) for c in r) + '</tr>' for r in rows[1:])
+                out.append(h + '</tbody></table></div>')
+            continue
+        out.append('<p>%s</p>' % inline(l.strip())); i += 1
+    close()
+    return ''.join(out)
 
 
 def frontmatter(text):
@@ -99,12 +143,13 @@ def read_vault(ap):
                 path = os.path.join(root, ed, cd, fn)
                 fm, body = frontmatter(open(path, encoding='utf-8').read())
                 points = [inline(l[2:].strip()) for l in section(body, 'Key Points').splitlines() if l.startswith('- ')]
+                depth = md_block(section(body, 'In Depth'))
                 qs, skip = parse_questions(section(body, 'Questions'), path)
                 cards = [[inline(a.strip()), inline(b.strip())] for a, _, b in
                          (l.partition('::') for l in section(body, 'Flashcards').splitlines()) if _ and a.strip() and b.strip()]
                 flagged += skip
                 concepts.append({'order': int(fm_.group(1)), 'name': fm.get('concept') or fm_.group(2),
-                                 'short': fm.get('short') or '', 'aliases': fm.get('aliases') or [], 'points': points, 'qs': qs, 'cards': cards})
+                                 'short': fm.get('short') or '', 'lec': fm.get('scope') == 'lecture-only', 'aliases': fm.get('aliases') or [], 'points': points, 'depth': depth, 'qs': qs, 'cards': cards})
             concepts.sort(key=lambda c: c['order'])
             chapters.append({'num': int(cm.group(1)), 'title': cm.group(2), 'short': CHAPTER_SHORT.get(int(cm.group(1)), ''), 'concepts': concepts})
         chapters.sort(key=lambda c: c['num'])
