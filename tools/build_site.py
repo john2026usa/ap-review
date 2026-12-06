@@ -5,7 +5,8 @@ Reads  <AP>/output/concepts/Exam <N>/CH<NN> <Title>/<order>_<Concept>.md
        (format: AP/claude/question-format.md)
 Writes index.html in the repo root (one page, data embedded; standard library only).
 
-Published: concept name, aliases, Key Points, questions (stem, options, answer, explanation).
+Published: concept name (and `short` from frontmatter for menus), aliases, Key Points, questions
+(stem, options, answer, explanation), flashcards (`## Flashcards`, one `front::back` per line).
 Not published: Textbook Details, Source links, status, and questions with `verified: flagged`.
 
 Usage:  python3 tools/build_site.py [--ap PATH]
@@ -18,6 +19,7 @@ DEFAULT_AP = os.path.expanduser('~/Library/CloudStorage/OneDrive-montgomerycolle
 
 TITLE = 'Anatomy & Physiology Review'          # site title (shown with a beta tag)
 BETA = 'beta'
+CHAPTER_SHORT = {}   # chapter number -> short name for menus, e.g. {26: 'Fluid & Acid-Base Balance'}
 EXAMS = [1, 2, 3, 4]          # top bar order; exams without notes are hidden
 
 
@@ -98,11 +100,13 @@ def read_vault(ap):
                 fm, body = frontmatter(open(path, encoding='utf-8').read())
                 points = [inline(l[2:].strip()) for l in section(body, 'Key Points').splitlines() if l.startswith('- ')]
                 qs, skip = parse_questions(section(body, 'Questions'), path)
+                cards = [[inline(a.strip()), inline(b.strip())] for a, _, b in
+                         (l.partition('::') for l in section(body, 'Flashcards').splitlines()) if _ and a.strip() and b.strip()]
                 flagged += skip
                 concepts.append({'order': int(fm_.group(1)), 'name': fm.get('concept') or fm_.group(2),
-                                 'aliases': fm.get('aliases') or [], 'points': points, 'qs': qs})
+                                 'short': fm.get('short') or '', 'aliases': fm.get('aliases') or [], 'points': points, 'qs': qs, 'cards': cards})
             concepts.sort(key=lambda c: c['order'])
-            chapters.append({'num': int(cm.group(1)), 'title': cm.group(2), 'concepts': concepts})
+            chapters.append({'num': int(cm.group(1)), 'title': cm.group(2), 'short': CHAPTER_SHORT.get(int(cm.group(1)), ''), 'concepts': concepts})
         chapters.sort(key=lambda c: c['num'])
         exams[en] = chapters
     return exams, flagged
@@ -121,7 +125,8 @@ def main():
     open(os.path.join(REPO, 'index.html'), 'w', encoding='utf-8').write(out)
     nq = sum(len(c['qs']) for ch in exams.values() for x in ch for c in x['concepts'])
     nc = sum(len(x['concepts']) for ch in exams.values() for x in ch)
-    print(f'index.html: {nc} concepts, {nq} questions; not published (flagged): {len(flagged)} {flagged}')
+    nf = sum(len(c['cards']) for ch in exams.values() for x in ch for c in x['concepts'])
+    print(f'index.html: {nc} concepts, {nq} questions, {nf} flashcards; not published (flagged): {len(flagged)} {flagged}')
 
 
 if __name__ == '__main__':
