@@ -286,7 +286,7 @@ for (const e of D.exams) for (const ch of e.chapters) for (const c of ch.concept
 // lecture-only concepts (not on the exam): badge everywhere; left out of exam and chapter quizzes (user 2026-12-06 17:38)
 const NOX = '<span class="nox">Not on exam</span>';
 const hasLab = c => !!(c.lab && c.lab.length);
-const nox = c => c.lec ? (hasLab(c) ? '<span class="nox lab">Lab</span>' : NOX) : '';   // lab-tested lecture-only concepts show "Lab" (user 2026-12-07)
+const nox = c => hasLab(c) ? '<span class="nox lab">Lab</span>' : c.lec ? NOX : '';   // any concept with Lab Terms shows "Lab" (user 2026-12-07 11:33); otherwise lecture-only shows "Not on exam"
 D.exams = D.exams.filter(e => e.chapters.length);   // exams without notes are hidden (user 2026-12-06 15:42)
 const EX = Object.fromEntries(D.exams.map(e => [e.n, e]));
 const qsOf = cs => cs.flatMap(c => c.qs);
@@ -322,7 +322,7 @@ function header(){
 // side menu: only the current chapter, not collapsible (user 2026-12-06 16:01)
 function renderList(e, ch){
   list.innerHTML = `<a class="chhead${S.c ? '' : ' on'}" href="${link({ex: e.n, ch: ch.num})}"><span>Overview</span></a><hr class="chrule">` +
-    ch.concepts.map(c => `<a href="${link({ex: e.n, ch: ch.num, c: c.name})}" class="${S.c === c.name ? 'active' : ''}"><span>${esc(cName(c))}${c.lec ? (hasLab(c) ? '<i class="noxdot lab" title="Lab"></i>' : '<i class="noxdot" title="Not on exam"></i>') : ''}</span></a>`).join('');
+    ch.concepts.map(c => `<a href="${link({ex: e.n, ch: ch.num, c: c.name})}" class="${S.c === c.name ? 'active' : ''}"><span>${esc(cName(c))}${hasLab(c) ? '<i class="noxdot lab" title="Lab"></i>' : c.lec ? '<i class="noxdot" title="Not on exam"></i>' : ''}</span></a>`).join('');
 }
 
 /* ---------- questions: tap an option to answer; Answer shows answer + explanation ---------- */
