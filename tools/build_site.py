@@ -7,7 +7,8 @@ Writes index.html in the repo root (one page, data embedded; standard library on
 
 Published: concept name (and `short` from frontmatter for menus), In Depth (Markdown subset, without
 callouts and %% comments), Key Points, questions
-(stem, options, answer, explanation), flashcards (`## Flashcards`, one `front::back` per line).
+(stem, options, answer, explanation), flashcards (`## Flashcards`, one `front::back` per line),
+lab photo practice (`## Lab Terms` table; photos in img/lab/, size read from the WebP header).
 Not published: Textbook Details, Source links, status, and questions with `verified: flagged`.
 
 Usage:  python3 tools/build_site.py [--ap PATH]
@@ -138,6 +139,57 @@ def parse_questions(block, path):
     return qs, skipped
 
 
+LAB_DIR = os.path.join(REPO, 'img', 'lab')
+
+
+def webp_size(path):
+    """Width and height of a WebP file (standard library only)."""
+    b = open(path, 'rb').read(40)
+    if b[:4] != b'RIFF' or b[8:12] != b'WEBP':
+        raise ValueError('not a WebP file: ' + path)
+    kind = b[12:16]
+    if kind == b'VP8X':
+        return 1 + int.from_bytes(b[24:27], 'little'), 1 + int.from_bytes(b[27:30], 'little')
+    if kind == b'VP8L':
+        n = int.from_bytes(b[21:25], 'little')
+        return (n & 0x3FFF) + 1, ((n >> 14) & 0x3FFF) + 1
+    return int.from_bytes(b[26:28], 'little') & 0x3FFF, int.from_bytes(b[28:30], 'little') & 0x3FFF   # VP8 (lossy)
+
+
+def norm(s):
+    """Answer key: lower case, letters and digits only, single spaces (spelling still counts).
+    Same rule as labKey() in site_template.html."""
+    s = s.lower().replace("'", '').replace('’', '')
+    return ' '.join(re.sub(r'[^a-z0-9]+', ' ', s).split())
+
+
+def parse_lab(block, path):
+    """`## Lab Terms` table -> [{img, w, h, items: [{q, a, ok}]}], one entry per photo, in note order.
+    Columns: Photo | Source | Arrow | Question | Answer | Also accepted (";"-separated)."""
+    photos = {}
+    for line in block.splitlines():
+        if not line.lstrip().startswith('|'):
+            continue
+        cells = [c.strip() for c in line.strip().strip('|').split('|')]
+        if len(cells) < 5 or cells[0] in ('Photo', '') or set(cells[0]) <= set('-: '):
+            continue
+        img, _src, arrow, q, a = cells[:5]
+        alt = cells[5] if len(cells) > 5 else ''
+        f = os.path.join(LAB_DIR, img)
+        if not os.path.exists(f):
+            print(f'  ! lab photo missing: img/lab/{img} ({os.path.basename(path)})', file=sys.stderr)
+            continue
+        if img not in photos:
+            w, h = webp_size(f)
+            photos[img] = {'img': 'img/lab/' + img, 'w': w, 'h': h, 'items': []}
+        it = photos[img]['items']
+        if int(arrow) != len(it) + 1:
+            print(f'  ! lab arrows out of order: {img} arrow {arrow} ({os.path.basename(path)})', file=sys.stderr)
+        ok = [norm(a)] + [norm(x) for x in alt.split(';') if x.strip()]
+        it.append({'q': inline(q), 'a': html.escape(a), 'ok': list(dict.fromkeys(ok))})
+    return list(photos.values())
+
+
 def read_vault(ap):
     root = os.path.join(ap, 'output', 'concepts')
     exams, flagged = {}, []
@@ -164,8 +216,9 @@ def read_vault(ap):
                 cards = [[inline(a.strip()), inline(b.strip())] for a, _, b in
                          (l.partition('::') for l in section(body, 'Flashcards').splitlines()) if _ and a.strip() and b.strip()]
                 flagged += skip
+                lab = parse_lab(section(body, 'Lab Terms'), path)
                 concepts.append({'order': int(fm_.group(1)), 'name': fm.get('concept') or fm_.group(2),
-                                 'short': fm.get('short') or '', 'lec': fm.get('scope') == 'lecture-only', 'aliases': fm.get('aliases') or [], 'points': points, 'depth': depth, 'qs': qs, 'cards': cards})
+                                 'short': fm.get('short') or '', 'lec': fm.get('scope') == 'lecture-only', 'aliases': fm.get('aliases') or [], 'points': points, 'depth': depth, 'qs': qs, 'cards': cards, 'lab': lab})
             concepts.sort(key=lambda c: c['order'])
             chapters.append({'num': int(cm.group(1)), 'title': cm.group(2), 'short': CHAPTER_SHORT.get(int(cm.group(1)), ''), 'concepts': concepts})
         chapters.sort(key=lambda c: c['num'])
@@ -190,7 +243,9 @@ def main():
     nq = sum(len(c['qs']) for ch in exams.values() for x in ch for c in x['concepts'])
     nc = sum(len(x['concepts']) for ch in exams.values() for x in ch)
     nf = sum(len(c['cards']) for ch in exams.values() for x in ch for c in x['concepts'])
-    print(f'index.html: {nc} concepts, {nq} questions, {nf} flashcards; not published (flagged): {len(flagged)} {flagged}')
+    lp = [p for ch in exams.values() for x in ch for c in x['concepts'] for p in c['lab']]
+    nb = sum(len(p['items']) for p in lp)
+    print(f'index.html: {nc} concepts, {nq} questions, {nf} flashcards, {len(lp)} lab photos ({nb} blanks); not published (flagged): {len(flagged)} {flagged}')
 
 
 if __name__ == '__main__':

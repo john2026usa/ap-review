@@ -114,6 +114,36 @@ ul.kp li{margin:5px 0}
 .nox{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.03em;line-height:1.7;vertical-align:2px;background:var(--tag);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
 .ov h2 .nox{vertical-align:3px}
 .noxdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:.6;margin-left:6px;vertical-align:2px}
+/* lecture-only concepts with lab photos: "Lab" badge in light blue instead of "Not on exam" (user 2026-12-07) */
+:root{--lab:#2b6cb0;--lab-soft:#e3effa}
+@media (prefers-color-scheme:dark){:root{--lab:#8cc4f2;--lab-soft:#1d3247}}
+.nox.lab{background:var(--lab-soft);color:var(--lab);border-color:transparent}
+.noxdot.lab{background:var(--lab);opacity:.8}
+/* Lab Terms tab: text page has only the entry; photos load one at a time during practice (user 2026-12-07) */
+.labintro{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.labintro p{margin:0 0 10px}
+.labbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:4px}
+.labimg{margin:0 auto;max-width:100%;background:var(--tag);border-radius:8px;overflow:hidden;cursor:zoom-in}   /* size set inline from the photo's width/height so nothing shifts while it loads */
+.labimg img{display:block;width:100%;height:100%;object-fit:contain}
+.labhint{font-size:12px;color:var(--muted);text-align:center;margin:6px 0 2px}
+.labq{list-style:none;margin:12px 0 0;padding:0}
+.labq li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.labq li:first-child{border-top:0}
+.labq .ln{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1}
+.labq .lq{font-size:15px}
+.labq .lrow{grid-column:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.labq input{flex:1 1 220px;min-width:0;max-width:360px;font:inherit;font-size:16px;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}   /* 16px: no auto-zoom on iPhone */
+.labq input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+.labq li.ok input{border-color:var(--accent);color:var(--accent);font-weight:600}
+.labq li.bad input{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.labq .lr{font-size:14px;font-weight:600}
+.labq li.ok .lr{color:var(--accent)}
+.labq li.bad .lr{color:var(--bad)}
+.labq .lr b{color:var(--accent)}
+.labzoom{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.92);overflow:auto;display:flex}
+.labzoom img{margin:auto;max-width:100%;max-height:100%;cursor:zoom-in}
+.labzoom.full img{max-width:none;max-height:none;cursor:zoom-out}
+.labzoom .x{position:fixed;top:10px;right:12px;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;font-size:22px;line-height:1;cursor:pointer}
 /* In Depth (concept page, under Key Points) */
 .depth{margin-top:8px}
 .depth h3{font-size:16px;margin:24px 0 8px;color:var(--accent)}
@@ -196,6 +226,8 @@ hr.chrule{border:0;border-top:1px solid var(--line);margin:6px 10px 8px}
 
 .tabs button{white-space:nowrap}
 @media (max-width:600px){.tabs button{padding:8px 10px;font-size:15px}}
+/* phones: four tabs (with Lab Terms) scroll sideways instead of being cut off; the grey line becomes a shadow so the active underline is not clipped (user 2026-12-07) */
+@media (max-width:600px){.tabs{overflow-x:auto;scrollbar-width:none;border-bottom:0;box-shadow:inset 0 -2px 0 var(--line)}.tabs::-webkit-scrollbar{display:none}.tabs button{margin-bottom:0;padding:8px 9px}}
 @media (max-width:820px){
  :root{--head:87px}
  header{flex-direction:column}
@@ -247,7 +279,8 @@ const content = $('content'), main = $('main'), list = $('list'), nav = $('nav')
 for (const e of D.exams) for (const ch of e.chapters) for (const c of ch.concepts) for (const x of c.qs){ x.ch = ch.num; x.c = c.name; x.lec = c.lec; }
 // lecture-only concepts (not on the exam): badge everywhere; left out of exam and chapter quizzes (user 2026-12-06 17:38)
 const NOX = '<span class="nox">Not on exam</span>';
-const nox = c => c.lec ? NOX : '';
+const hasLab = c => !!(c.lab && c.lab.length);
+const nox = c => c.lec ? (hasLab(c) ? '<span class="nox lab">Lab</span>' : NOX) : '';   // lab-tested lecture-only concepts show "Lab" (user 2026-12-07)
 D.exams = D.exams.filter(e => e.chapters.length);   // exams without notes are hidden (user 2026-12-06 15:42)
 const EX = Object.fromEntries(D.exams.map(e => [e.n, e]));
 const qsOf = cs => cs.flatMap(c => c.qs);
@@ -283,7 +316,7 @@ function header(){
 // side menu: only the current chapter, not collapsible (user 2026-12-06 16:01)
 function renderList(e, ch){
   list.innerHTML = `<a class="chhead${S.c ? '' : ' on'}" href="${link({ex: e.n, ch: ch.num})}"><span>Overview</span></a><hr class="chrule">` +
-    ch.concepts.map(c => `<a href="${link({ex: e.n, ch: ch.num, c: c.name})}" class="${S.c === c.name ? 'active' : ''}"><span>${esc(cName(c))}${c.lec ? '<i class="noxdot" title="Not on exam"></i>' : ''}</span></a>`).join('');
+    ch.concepts.map(c => `<a href="${link({ex: e.n, ch: ch.num, c: c.name})}" class="${S.c === c.name ? 'active' : ''}"><span>${esc(cName(c))}${c.lec ? (hasLab(c) ? '<i class="noxdot lab" title="Lab"></i>' : '<i class="noxdot" title="Not on exam"></i>') : ''}</span></a>`).join('');
 }
 
 /* ---------- questions: tap an option to answer; Answer shows answer + explanation ---------- */
@@ -374,8 +407,10 @@ function pager(e, c){   // previous / next concept in exam order (crosses chapte
 function conceptPage(e, ch, c){
   let h = `<div class="title">${esc(c.name)}</div><div class="meta"><a href="${link({ex: e.n, ch: ch.num})}">${esc(ch.title)}</a> · Exam ${e.n}${nox(c)}</div>`;
   h += quizBtn(c.qs.length);
-  h += `<div class="tabs"><button data-tab="pts" class="${tab === 'pts' ? 'on' : ''}">Notes</button>${c.qs.length ? `<button data-tab="qs" class="${tab === 'qs' ? 'on' : ''}">Questions<small>${fmt(c.qs.length)}</small></button>` : ''}${c.cards.length ? `<button data-tab="fc" class="${tab === 'fc' ? 'on' : ''}">Flashcards<small>${fmt(c.cards.length)}</small></button>` : ''}</div>`;
+  if (tab === 'lab' && !hasLab(c)) tab = 'pts';
+  h += `<div class="tabs"><button data-tab="pts" class="${tab === 'pts' ? 'on' : ''}">Notes</button>${hasLab(c) ? `<button data-tab="lab" class="${tab === 'lab' ? 'on' : ''}">Lab Terms<small>${fmt(c.lab.length)}</small></button>` : ''}${c.qs.length ? `<button data-tab="qs" class="${tab === 'qs' ? 'on' : ''}">Questions<small>${fmt(c.qs.length)}</small></button>` : ''}${c.cards.length ? `<button data-tab="fc" class="${tab === 'fc' ? 'on' : ''}">Flashcards<small>${fmt(c.cards.length)}</small></button>` : ''}</div>`;
   if (tab === 'fc' && c.cards.length){ content.innerHTML = h + '<div id="fcbox"></div>'; document.title = `${c.name} | ${D.title}`; fcRender(c); return; }
+  if (tab === 'lab'){ content.innerHTML = h + '<div id="labbox"></div>' + pager(e, c); document.title = `Lab Terms: ${c.name} | ${D.title}`; labRender(c); return; }
   if (tab === 'pts'){   // key points, then In Depth below (user 2026-12-06 17:23)
     // Notes = Key Points + In Depth as page text, no box (user 2026-12-06 17:38)
     h += '<div class="notes"><h2>Key Points</h2>' + (c.points.length ? '<ul class="kp">' + c.points.map(p => `<li>${p}</li>`).join('') + '</ul>' : '<p class="none">No key points yet.</p>') + '</div>';
@@ -446,6 +481,91 @@ function fcAct(a){
   else if (a === 'reset'){ c.cards.forEach(y => delete MARK[cardId(c, y)]); saveMark(); FC.only = false; fresh(); }
   fcRender(c);
 }
+/* ---------- Lab Terms: photo practice, one photo at a time (user 2026-12-07) ----------
+   The tab shows only an entry; no photo is requested until Start, and each next photo only on Next.
+   The frame gets the photo's aspect ratio before it loads, so text and buttons never shift.
+   Answers: case, spaces and punctuation ignored; spelling must match an accepted name (same rule as norm() in build_site.py). */
+let LB = null, LBC = null;   // {key, order, i, right, total, sub, vals, wrong: [[photo, vals]]}
+const labKey = s => String(s).toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const labBlanks = c => c.lab.reduce((n, p) => n + p.items.length, 0);
+function labFrame(p, eager){
+  const r = p.w / p.h;   // frame width: full column, but never taller than ~62% of the screen
+  return `<div class="labimg" data-lz="${esc(p.img)}" style="aspect-ratio:${p.w}/${p.h};width:min(100%, calc(62vh * ${r.toFixed(4)}))">` +
+    `<img src="${esc(p.img)}" width="${p.w}" height="${p.h}" alt="Lab model photo with numbered arrows" decoding="async"${eager ? '' : ' loading="lazy"'}></div>` +
+    '<div class="labhint">Tap the photo to enlarge</div>';
+}
+function labItems(p, vals, done){
+  return '<ol class="labq">' + p.items.map((it, k) => {
+    const v = vals ? vals[k] : '', ok = done && it.ok.includes(labKey(v));
+    const res = done ? (ok ? '<span class="lr">✓</span>' : `<span class="lr">✗ <b>${it.a}</b></span>`) : '';
+    return `<li class="${done ? (ok ? 'ok' : 'bad') : ''}"><span class="ln">${k + 1}</span><span class="lq">${it.q}</span>` +
+      `<div class="lrow"><input type="text" data-lk="${k}" value="${esc(v || '')}" placeholder="${done ? '(blank)' : 'Type the name'}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${k + 1 < p.items.length ? 'next' : 'done'}"${done ? ' disabled' : ''}>${res}</div></li>`;
+  }).join('') + '</ol>';
+}
+function labRender(c){
+  LBC = c;
+  const box = $('labbox'), N = c.lab.length, B = labBlanks(c);
+  if (!LB || LB.key !== c.name){   // entry only: nothing is downloaded here
+    box.innerHTML = `<div class="labintro"><p>Identify the structures on lab model photos. Type the name for each numbered arrow, then press Submit.</p>` +
+      `<p class="none">Spelling counts. Capital letters do not matter, and singular or plural forms are accepted. Photos appear in random order.</p>` +
+      `<div class="qzrow" style="margin-top:4px"><button class="qzbtn" data-lab="start">Start practice</button><span>${fmt(N)} photos · ${fmt(B)} blanks</span></div></div>`;
+    return;
+  }
+  if (LB.i >= N){   // results
+    let h = `<div class="score">Score<b>${LB.right}</b>/ ${LB.total} blanks</div>`;
+    if (LB.wrong.length) h += '<h2>Photos to Review</h2>' + LB.wrong.map(([p, v]) => `<div class="labbox" style="margin-bottom:14px">${labFrame(p, false)}${labItems(p, v, true)}</div>`).join('');
+    h += `<div class="qzbar"><button class="qzbtn" data-lab="start">Try again</button></div>`;
+    box.innerHTML = h; main.scrollTop = 0; return;
+  }
+  const p = c.lab[LB.order[LB.i]];
+  box.innerHTML = `<div class="qzhead"><span>Photo ${LB.i + 1} of ${N}</span><span>Correct: ${LB.right} / ${LB.total}</span></div>` +
+    `<div class="qzprog"><i style="width:${LB.i / N * 100}%"></i></div>` +
+    `<div class="labbox">${labFrame(p, true)}${labItems(p, LB.vals, LB.sub)}` +
+    `<div class="qzbar">${LB.sub ? `<button class="qzbtn qznext" data-lab="next">${LB.i + 1 < N ? 'Next ›' : 'See results'}</button>` : '<button class="qzbtn" data-lab="submit">Submit</button>'}</div></div>`;
+}
+function labAct(a){
+  const c = LBC; if (!c) return;
+  if (a === 'start'){
+    const o = c.lab.map((_, k) => k);
+    for (let i = o.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+    LB = {key: c.name, order: o, i: 0, right: 0, total: 0, sub: false, vals: null, wrong: []};
+    ga('lab_start', {concept: c.name});
+    labRender(c); main.scrollTop = 0;
+    const f = content.querySelector('.labq input'); if (f && matchMedia('(hover: hover)').matches) f.focus({preventScroll: true});   // desktop only: no keyboard pop-up over the photo on phones
+    return;
+  }
+  const p = c.lab[LB.order[LB.i]];
+  if (a === 'submit' && !LB.sub){
+    const vals = [...content.querySelectorAll('#labbox .labq input')].map(x => x.value.trim());
+    const ok = p.items.map((it, k) => it.ok.includes(labKey(vals[k])));
+    LB.vals = vals; LB.sub = true; LB.total += ok.length; LB.right += ok.filter(Boolean).length;
+    if (ok.includes(false)) LB.wrong.push([p, vals]);
+    labRender(c);
+    const nb = content.querySelector('[data-lab="next"]'); if (nb && matchMedia('(hover: hover)').matches) nb.focus({preventScroll: true});   // Enter again goes on
+    return;
+  }
+  if (a === 'next'){ LB.i++; LB.sub = false; LB.vals = null; labRender(c); main.scrollTop = 0; }
+}
+function labZoom(src){
+  const z = document.createElement('div');
+  z.className = 'labzoom';
+  z.innerHTML = `<img src="${esc(src)}" alt="Enlarged lab photo"><button class="x" aria-label="Close">×</button>`;
+  z.addEventListener('click', ev => {
+    if (ev.target.tagName === 'IMG'){ z.classList.toggle('full'); return; }   // tap the photo: fit screen <-> full size (scroll to move)
+    z.remove();
+  });
+  document.body.appendChild(z);
+}
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape'){ const z = document.querySelector('.labzoom'); if (z) z.remove(); return; }
+  const inp = ev.target.closest && ev.target.closest('#labbox .labq input');
+  if (ev.key === 'Enter' && inp){   // Enter: next blank; on the last blank, Submit
+    ev.preventDefault();
+    const all = [...content.querySelectorAll('#labbox .labq input:not([disabled])')], k = all.indexOf(inp);
+    if (k + 1 < all.length) all[k + 1].focus(); else labAct('submit');
+  }
+});
+
 /* ---------- Google Analytics: one page_view per screen (single-page site; user 2026-12-06 16:36) ---------- */
 let lastTrack = '';
 function track(){
@@ -475,6 +595,10 @@ document.addEventListener('click', ev => {
   const dl = t.closest('.dd a'); if (dl){ const d = dl.closest('.dd'); d.classList.add('shut'); d.addEventListener('mouseleave', () => d.classList.remove('shut'), {once: true}); }
   const fc = t.closest('[data-fc]');
   if (fc){ fcAct(fc.dataset.fc); return; }
+  const lb = t.closest('[data-lab]');
+  if (lb){ labAct(lb.dataset.lab); return; }
+  const lz = t.closest('.labimg');
+  if (lz){ labZoom(lz.dataset.lz); return; }
   const ab = t.closest('.ansbtn');
   if (ab){ const qd = ab.closest('.q'); qd.querySelector('.ans').hidden ? mark(qd, null) : unmark(qd); return; }
   const li = t.closest('.opts:not(.done) li');
@@ -490,11 +614,11 @@ document.addEventListener('click', ev => {
   if (t.closest('[data-qagain]')){ QZ = null; quiz(); return; }
   if (t.closest('[data-qz]')){ ga('quiz_start', {scope: scopeName(), page_title: document.title}); QZ = null; location.hash = link({...S, qz: true}); return; }
   const tb = t.closest('[data-tab]');
-  if (tb){ tab = tb.dataset.tab; show(); ga('tab_view', {tab: {pts: 'Key Points', qs: 'Questions', fc: 'Flashcards'}[tab], concept: S.c}); return; }
+  if (tb){ tab = tb.dataset.tab; show(); ga('tab_view', {tab: {pts: 'Key Points', lab: 'Lab Terms', qs: 'Questions', fc: 'Flashcards'}[tab], concept: S.c}); return; }
   if (t.closest('#menuBtn')){ nav.classList.toggle('open'); return; }
 });
 const closeDD = () => document.querySelectorAll('.dd.open').forEach(d => d.classList.remove('open'));
-window.addEventListener('hashchange', () => { tab = 'pts'; FC = null; closeDD(); show(); track(); });
+window.addEventListener('hashchange', () => { tab = 'pts'; FC = null; LB = null; document.querySelectorAll('.labzoom').forEach(z => z.remove()); closeDD(); show(); track(); });
 show(); track();
 </script>
 </body>
