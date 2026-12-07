@@ -38,6 +38,12 @@ def md_block(text):
     | tables |, paragraphs. Callout lines (>) and Obsidian %% comments %% are dropped, except
     %% anim: <name> %%, which embeds tools/anim/<name>.html (CSS-only animation)."""
     text = re.sub(r'%%\s*anim:\s*([\w-]+)\s*%%', r'@@ANIM:\1@@', text)   # animation marker -> tools/anim/<name>.html
+    hook = ''   # "### Memory hook(s)" -> a tips box at the end (user 2026-12-06 22:28)
+    m = re.search(r'^### (Memory hooks?)\s*\n(.*?)(?=^### |\Z)', text, re.S | re.M)
+    if m:
+        items = [re.sub(r'^\s*[-*]\s+', '', l).strip() for l in m.group(2).splitlines() if l.strip() and not l.strip().startswith('%%')]
+        hook = '<div class="hook"><div class="hlab">%s</div>%s</div>' % (m.group(1), ''.join('<p>%s</p>' % inline(x) for x in items))
+        text = text[:m.start()] + text[m.end():]
     text = re.sub(r'%%.*?%%', '', text, flags=re.S)
     lines = [l.rstrip() for l in text.splitlines() if not l.lstrip().startswith('>')]
     out, stack, i = [], [], 0          # stack of (indent, tag)
@@ -72,7 +78,7 @@ def md_block(text):
         if l.lstrip().startswith('|'):
             rows = []
             while i < len(lines) and lines[i].lstrip().startswith('|'):
-                cells = [c.strip() for c in lines[i].strip().strip('|').split('|')]
+                cells = [c.strip().replace('\\|', '|') for c in re.split(r'(?<!\\)\|', lines[i].strip().strip('|'))]   # \| inside [[link\|alias]] is not a cell break
                 if not all(re.fullmatch(r':?-{2,}:?', c) for c in cells if c):
                     rows.append(cells)
                 i += 1
@@ -83,7 +89,7 @@ def md_block(text):
             continue
         out.append('<p>%s</p>' % inline(l.strip())); i += 1
     close()
-    return ''.join(out)
+    return ''.join(out) + hook
 
 
 def frontmatter(text):

@@ -121,6 +121,12 @@ ul.kp li{margin:5px 0}
 .depth ul,.depth ol{margin:6px 0;padding-left:1.4em}
 .depth li{margin:3px 0}
 .depth li>ul,.depth li>ol{margin:2px 0}
+/* Memory hook tips box (user 2026-12-06 22:28): soft yellow, left bar, small-caps label; unlike the white question cards */
+.hook{margin:28px 0 8px;padding:10px 16px 12px;background:#fbf5e4;border-left:3px solid #d4a017;border-radius:0 10px 10px 0;font-size:15px;line-height:1.6}
+.hook .hlab{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#9a7410;margin-bottom:4px}
+.hook p{margin:0;padding:4px 0}
+.hook p+p{border-top:1px solid rgba(212,160,23,.28)}
+@media (prefers-color-scheme:dark){.hook{background:#2a2617;border-left-color:#c9a23c}.hook .hlab{color:#d9b45a}}
 table.md{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:8px 0 6px}
 table.md th,table.md td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 table.md thead th{background:var(--tag);color:var(--muted);font-weight:600;font-size:13px}
