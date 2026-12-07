@@ -75,6 +75,7 @@ h2{font-size:18px;margin:36px 0 14px;padding-bottom:6px;border-bottom:2px solid 
 .qzrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:14px 0 0;font-size:14px;color:var(--muted)}
 .qzbtn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:3px 16px;font:inherit;font-size:14px;cursor:pointer}
 .qzbtn.ghost{background:none;color:var(--accent)}
+.qzbtn:disabled{opacity:.35;cursor:default}
 .qzhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:18px 0 6px;font-size:14px;color:var(--muted)}
 .qzprog{height:4px;background:var(--line);border-radius:2px;margin-bottom:18px;overflow:hidden}
 .qzprog i{display:block;height:100%;background:var(--accent)}
@@ -491,7 +492,7 @@ function fcAct(a){
    The tab shows only an entry; no photo is requested until Start, and each next photo only on Next.
    The frame gets the photo's aspect ratio before it loads, so text and buttons never shift.
    Answers: case, spaces and punctuation ignored; spelling must match an accepted name (same rule as norm() in build_site.py). */
-let LB = null, LBC = null;   // {key, order, i, right, total, sub, vals, wrong: [[photo, vals]]}
+let LB = null, LBC = null;   // {key, order, i, right, total, st: [{vals, sub, ok}]}
 const labKey = s => String(s).toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const labBlanks = c => c.lab.reduce((n, p) => n + p.items.length, 0);
 function labFrame(p, eager){   // fixed square frame (CSS); the photo is fitted inside it
@@ -520,38 +521,45 @@ function labRender(c){
   }
   if (LB.i >= N){   // results
     let h = `<div class="score">Score<b>${LB.right}</b>/ ${LB.total} blanks</div>`;
-    if (LB.wrong.length) h += '<h2>Photos to Review</h2>' + LB.wrong.map(([p, v]) => `<div class="labbox" style="margin-bottom:14px">${labFrame(p, false)}<div class="labr">${labItems(p, v, true)}</div></div>`).join('');
-    h += `<div class="qzbar"><button class="qzbtn" data-lab="start">Try again</button></div>`;
+    const wrong = LB.st.map((s, k) => [k, s]).filter(([k, s]) => s.sub && s.ok.includes(false));
+    if (wrong.length) h += '<h2>Photos to Review</h2>' + wrong.map(([k, s]) => { const p = c.lab[LB.order[k]]; return `<div class="labbox" style="margin-bottom:14px">${labFrame(p, false)}<div class="labr">${labItems(p, s.vals, true)}</div></div>`; }).join('');
+    h += `<div class="qzbar"><button class="qzbtn ghost" data-lab="prev">‹ Back</button><button class="qzbtn" data-lab="start">Try again</button></div>`;
     box.innerHTML = h; main.scrollTop = 0; return;
   }
-  const p = c.lab[LB.order[LB.i]];
+  const p = c.lab[LB.order[LB.i]], s = LB.st[LB.i] || {};
+  // Prev / Next: go back to answered photos (answers, ✓/✗ and correct names stay shown); Next only past answered photos (user 2026-12-07 16:35)
+  const fwd = s.sub ? `<button class="qzbtn qznext" data-lab="next">${LB.i + 1 < N ? 'Next ›' : 'See results'}</button>` : '<button class="qzbtn qznext" data-lab="submit">Submit</button>';
   box.innerHTML = `<div class="qzhead"><span>Photo ${LB.i + 1} of ${N}</span><span>Correct: ${LB.right} / ${LB.total}</span></div>` +
-    `<div class="qzprog"><i style="width:${LB.i / N * 100}%"></i></div>` +
-    `<div class="labbox" style="${labMin(c)}">${labFrame(p, true)}<div class="labr">${labItems(p, LB.vals, LB.sub)}` +
-    `<div class="qzbar">${LB.sub ? `<button class="qzbtn qznext" data-lab="next">${LB.i + 1 < N ? 'Next ›' : 'See results'}</button>` : '<button class="qzbtn" data-lab="submit">Submit</button>'}</div></div></div>`;
+    `<div class="qzprog"><i style="width:${LB.st.filter(x => x && x.sub).length / N * 100}%"></i></div>` +
+    `<div class="labbox" style="${labMin(c)}">${labFrame(p, true)}<div class="labr">${labItems(p, s.vals, !!s.sub)}` +
+    `<div class="qzbar"><button class="qzbtn ghost" data-lab="prev"${LB.i ? '' : ' disabled'}>‹ Prev</button>${fwd}</div></div></div>`;
 }
 function labAct(a){
   const c = LBC; if (!c) return;
   if (a === 'start'){
     const o = c.lab.map((_, k) => k);
     for (let i = o.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
-    LB = {key: c.name, order: o, i: 0, right: 0, total: 0, sub: false, vals: null, wrong: []};
+    LB = {key: c.name, order: o, i: 0, right: 0, total: 0, st: []};   // st[i] = {vals, sub, ok} per photo, kept while moving back and forth
     ga('lab_start', {concept: c.name});
     labRender(c); main.scrollTop = 0;
     const f = content.querySelector('.labq input'); if (f && matchMedia('(hover: hover)').matches) f.focus({preventScroll: true});   // desktop only: no keyboard pop-up over the photo on phones
     return;
   }
-  const p = c.lab[LB.order[LB.i]];
-  if (a === 'submit' && !LB.sub){
-    const vals = [...content.querySelectorAll('#labbox .labq input')].map(x => x.value.trim());
+  const N = c.lab.length, cur = LB.st[LB.i];
+  if (LB.i < N && !(cur && cur.sub))   // keep what was typed on an unanswered photo when leaving it
+    LB.st[LB.i] = {vals: [...content.querySelectorAll('#labbox .labq input')].map(x => x.value), sub: false};
+  if (a === 'submit' && LB.i < N && !(cur && cur.sub)){
+    const p = c.lab[LB.order[LB.i]];
+    const vals = LB.st[LB.i].vals.map(v => v.trim());
     const ok = p.items.map((it, k) => it.ok.includes(labKey(vals[k])));
-    LB.vals = vals; LB.sub = true; LB.total += ok.length; LB.right += ok.filter(Boolean).length;
-    if (ok.includes(false)) LB.wrong.push([p, vals]);
+    LB.st[LB.i] = {vals, sub: true, ok};
+    LB.total += ok.length; LB.right += ok.filter(Boolean).length;
     labRender(c);
     const nb = content.querySelector('[data-lab="next"]'); if (nb && matchMedia('(hover: hover)').matches) nb.focus({preventScroll: true});   // Enter again goes on
     return;
   }
-  if (a === 'next'){ LB.i++; LB.sub = false; LB.vals = null; labRender(c); main.scrollTop = 0; }
+  if (a === 'prev' && LB.i > 0){ LB.i--; labRender(c); main.scrollTop = 0; return; }
+  if (a === 'next' && LB.st[LB.i] && LB.st[LB.i].sub){ LB.i++; labRender(c); main.scrollTop = 0; }
 }
 function labZoom(src){
   const z = document.createElement('div');
