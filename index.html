@@ -122,11 +122,17 @@ ul.kp li{margin:5px 0}
 /* Lab Terms tab: text page has only the entry; photos load one at a time during practice (user 2026-12-07) */
 .labintro{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
 .labintro p{margin:0 0 10px}
-.labbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:4px}
-.labimg{margin:0 auto;max-width:100%;background:var(--tag);border-radius:8px;overflow:hidden;cursor:zoom-in}   /* size set inline from the photo's width/height so nothing shifts while it loads */
+/* photo left, questions right; every photo sits in the same fixed square frame, so the box keeps one size from photo to photo (user 2026-12-07 02:34) */
+.labbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:4px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.labl{min-width:0}
+.labr{min-width:0;display:flex;flex-direction:column}
+.labr .qzbar{margin-top:auto;padding-top:10px}   /* Submit / Next stay at the bottom of the box */
+.labimg{width:100%;aspect-ratio:1/1;max-height:62vh;background:#171717;border-radius:8px;overflow:hidden;cursor:zoom-in}   /* #171717 = the photos' own background, so the empty sides blend in */
 .labimg img{display:block;width:100%;height:100%;object-fit:contain}
-.labhint{font-size:12px;color:var(--muted);text-align:center;margin:6px 0 2px}
-.labq{list-style:none;margin:12px 0 0;padding:0}
+.labhint{font-size:12px;color:var(--muted);text-align:center;margin:6px 0 0}
+.labq{list-style:none;margin:0;padding:0}
+#labbox{container-type:inline-size}
+@container (max-width:760px){.labbox{grid-template-columns:1fr;gap:10px}.labr{min-height:var(--labr-min,0px)}}   /* narrow column (phones, small windows): photo on top; question area reserves room for the most blanks */
 .labq li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .labq li:first-child{border-top:0}
 .labq .ln{width:24px;height:24px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;line-height:1}
@@ -491,7 +497,7 @@ function conceptPage(e, ch, c){
   let h = `<div class="title">${esc(c.name)}</div><div class="meta"><a href="${link({ex: e.n, ch: ch.num})}">${esc(ch.title)}</a> · Exam ${e.n}${nox(c)}</div>`;
   h += quizBtn(c.qs.length);
   if (tab === 'lab' && !hasLab(c)) tab = 'pts';
-  h += `<div class="tabs"><button data-tab="pts" class="${tab === 'pts' ? 'on' : ''}">Notes</button>${hasLab(c) ? `<button data-tab="lab" class="${tab === 'lab' ? 'on' : ''}">Lab Terms<small>${fmt(c.lab.length)}</small></button>` : ''}${c.qs.length ? `<button data-tab="qs" class="${tab === 'qs' ? 'on' : ''}">Questions<small>${fmt(c.qs.length)}</small></button>` : ''}${c.cards.length ? `<button data-tab="fc" class="${tab === 'fc' ? 'on' : ''}">Flashcards<small>${fmt(c.cards.length)}</small></button>` : ''}</div>`;
+  h += `<div class="tabs"><button data-tab="pts" class="${tab === 'pts' ? 'on' : ''}">Notes</button>${hasLab(c) ? `<button data-tab="lab" class="${tab === 'lab' ? 'on' : ''}">Lab Terms</button>` : ''}${c.qs.length ? `<button data-tab="qs" class="${tab === 'qs' ? 'on' : ''}">Questions</button>` : ''}${c.cards.length ? `<button data-tab="fc" class="${tab === 'fc' ? 'on' : ''}">Flashcards</button>` : ''}</div>`;   // no counts on tabs (user 2026-12-07 02:34)
   if (tab === 'fc' && c.cards.length){ content.innerHTML = h + '<div id="fcbox"></div>'; document.title = `${c.name} | ${D.title}`; fcRender(c); return; }
   if (tab === 'lab'){ content.innerHTML = h + '<div id="labbox"></div>' + pager(e, c); document.title = `Lab Terms: ${c.name} | ${D.title}`; labRender(c); return; }
   if (tab === 'pts'){   // key points, then In Depth below (user 2026-12-06 17:23)
@@ -571,12 +577,13 @@ function fcAct(a){
 let LB = null, LBC = null;   // {key, order, i, right, total, sub, vals, wrong: [[photo, vals]]}
 const labKey = s => String(s).toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const labBlanks = c => c.lab.reduce((n, p) => n + p.items.length, 0);
-function labFrame(p, eager){
-  const r = p.w / p.h;   // frame width: full column, but never taller than ~62% of the screen
-  return `<div class="labimg" data-lz="${esc(p.img)}" style="aspect-ratio:${p.w}/${p.h};width:min(100%, calc(62vh * ${r.toFixed(4)}))">` +
+function labFrame(p, eager){   // fixed square frame (CSS); the photo is fitted inside it
+  return `<div class="labl"><div class="labimg" data-lz="${esc(p.img)}">` +
     `<img src="${esc(p.img)}" width="${p.w}" height="${p.h}" alt="Lab model photo with numbered arrows" decoding="async"${eager ? '' : ' loading="lazy"'}></div>` +
-    '<div class="labhint">Tap the photo to enlarge</div>';
+    '<div class="labhint">Tap the photo to enlarge</div></div>';
 }
+// phones: the question area is as tall as the photo with the most blanks, so the box does not change height
+const labMin = c => `--labr-min:${Math.max(...c.lab.map(p => p.items.length)) * 118 + 56}px`;   // 118px per blank = question + input + answer line after Submit
 function labItems(p, vals, done){
   return '<ol class="labq">' + p.items.map((it, k) => {
     const v = vals ? vals[k] : '', ok = done && it.ok.includes(labKey(v));
@@ -596,15 +603,15 @@ function labRender(c){
   }
   if (LB.i >= N){   // results
     let h = `<div class="score">Score<b>${LB.right}</b>/ ${LB.total} blanks</div>`;
-    if (LB.wrong.length) h += '<h2>Photos to Review</h2>' + LB.wrong.map(([p, v]) => `<div class="labbox" style="margin-bottom:14px">${labFrame(p, false)}${labItems(p, v, true)}</div>`).join('');
+    if (LB.wrong.length) h += '<h2>Photos to Review</h2>' + LB.wrong.map(([p, v]) => `<div class="labbox" style="margin-bottom:14px">${labFrame(p, false)}<div class="labr">${labItems(p, v, true)}</div></div>`).join('');
     h += `<div class="qzbar"><button class="qzbtn" data-lab="start">Try again</button></div>`;
     box.innerHTML = h; main.scrollTop = 0; return;
   }
   const p = c.lab[LB.order[LB.i]];
   box.innerHTML = `<div class="qzhead"><span>Photo ${LB.i + 1} of ${N}</span><span>Correct: ${LB.right} / ${LB.total}</span></div>` +
     `<div class="qzprog"><i style="width:${LB.i / N * 100}%"></i></div>` +
-    `<div class="labbox">${labFrame(p, true)}${labItems(p, LB.vals, LB.sub)}` +
-    `<div class="qzbar">${LB.sub ? `<button class="qzbtn qznext" data-lab="next">${LB.i + 1 < N ? 'Next ›' : 'See results'}</button>` : '<button class="qzbtn" data-lab="submit">Submit</button>'}</div></div>`;
+    `<div class="labbox" style="${labMin(c)}">${labFrame(p, true)}<div class="labr">${labItems(p, LB.vals, LB.sub)}` +
+    `<div class="qzbar">${LB.sub ? `<button class="qzbtn qznext" data-lab="next">${LB.i + 1 < N ? 'Next ›' : 'See results'}</button>` : '<button class="qzbtn" data-lab="submit">Submit</button>'}</div></div></div>`;
 }
 function labAct(a){
   const c = LBC; if (!c) return;
