@@ -6,7 +6,7 @@
 <title>__PAGETITLE__</title>
 <!-- Layout and quiz adapted from sw-review/tools/site_template.html; shared UI rules: Obsidian/Site/shared/ui-principles.md -->
 <style>
-:root{--bg:#faf9f6;--panel:#fff;--ink:#1f2328;--muted:#6b7280;--line:#e5e2dc;--accent:#2f6f5e;--accent-soft:#e6f0ec;--tag:#f1efe9;--bad:#b3261e;--side:232px;--head:53px}
+:root{--bg:#faf9f6;--panel:#fff;--ink:#1f2328;--muted:#6b7280;--line:#e5e2dc;--accent:#2f6f5e;--accent-soft:#e6f0ec;--tag:#f1efe9;--bad:#b3261e;--side:200px;--head:53px}
 @media (prefers-color-scheme:dark){:root{--bg:#16181b;--panel:#1d2024;--ink:#e7e5e0;--muted:#9aa0a6;--line:#2e3237;--accent:#7cc4ad;--accent-soft:#1f3530;--tag:#262a2f;--bad:#f28b82}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden}   /* only main and the side menu scroll (user bug report 2026-12-06 19:01) */
@@ -26,7 +26,7 @@ header{position:sticky;top:0;z-index:20;height:var(--head);display:flex;align-it
 .subjects a.empty{opacity:.55}
 .layout{display:flex;height:calc(100% - var(--head))}
 nav{width:var(--side);flex:none;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel)}
-#list{flex:1;overflow-y:auto;padding:10px 12px 16px}
+#list{flex:1;overflow-y:auto;padding:10px 10px 16px}
 .cat{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:8px 10px;margin-top:4px;border-radius:8px;cursor:pointer;text-align:left;line-height:1.45}
 .cat:hover{background:var(--tag)}
 .cat.on{color:var(--accent)}
@@ -35,7 +35,7 @@ nav{width:var(--side);flex:none;display:flex;flex-direction:column;border-right:
 .cat .n{font-weight:400}
 .items{display:none;padding-left:10px}
 .cat.open + .items{display:block}
-#list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.4}
+#list a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px;line-height:1.4}   /* 13px, menu 200px (user 19:55) */
 #list a:hover{background:var(--tag)}
 #list a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
 .n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -105,7 +105,8 @@ h2{font-size:18px;margin:36px 0 14px;padding-bottom:6px;border-bottom:2px solid 
 body.nonav nav{display:none}
 body.nonav #menuBtn{display:none!important}
 /* Notes tab: Key Points + In Depth as page text (no card) */
-.notes h2,.depth h2{margin-top:24px}
+.notes h2,.depth h2{margin:40px 0 12px;padding:0 0 0 10px;border-bottom:0;border-left:3px solid var(--accent);line-height:1.3}   /* short accent bar instead of a full-width rule; tabs keep the only horizontal line (user 19:52) */
+.notes h2{margin-top:32px}
 ul.kp{margin:0;padding-left:1.3em}
 ul.kp li{margin:5px 0}
 .nox{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.03em;line-height:1.7;vertical-align:2px;background:var(--tag);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
@@ -123,12 +124,10 @@ table.md th,table.md td{padding:7px 10px;border-bottom:1px solid var(--line);tex
 table.md thead th{background:var(--tag);color:var(--muted);font-weight:600;font-size:13px}
 table.md tr:last-child td{border-bottom:0}
 /* previous / next concept at the end of a concept page (user 2026-12-06 19:01) */
-.pager{display:flex;gap:12px;margin:40px 0 0;padding-top:18px;border-top:1px solid var(--line)}
-.pager a{flex:1;display:block;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);text-decoration:none;line-height:1.4;min-width:0}
-.pager a:hover{border-color:var(--accent)}
-.pager a small{display:block;color:var(--muted);font-size:13px}
-.pager a span{display:block;font-weight:600;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pager a.next{text-align:right}
+.pager{display:flex;justify-content:space-between;gap:16px;margin:40px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:14px;line-height:1.4}   /* plain text links (user 19:50) */
+.pager a{color:var(--muted);text-decoration:none;min-width:0;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager a:hover{color:var(--accent);text-decoration:underline}
+.pager a.next{margin-left:auto;text-align:right}
 .pager .gap{flex:1}
 /* exam tab drop-down (hover on desktop, tap on touch screens) */
 .subjects{overflow:visible}
@@ -359,8 +358,8 @@ let tab = 'pts';
 function pager(e, c){   // previous / next concept in exam order (crosses chapters)
   const all = e.chapters.flatMap(x => x.concepts.map(k => ({ch: x, c: k})));
   const i = all.findIndex(x => x.c === c), pv = all[i - 1], nx = all[i + 1];
-  const a = (x, cls, lab) => x ? `<a class="${cls}" href="${link({ex: e.n, ch: x.ch.num, c: x.c.name})}"><small>${lab}</small><span>${esc(cName(x.c))}</span></a>` : '<span class="gap"></span>';
-  return (pv || nx) ? `<div class="pager">${a(pv, 'prev', '‹ Previous')}${a(nx, 'next', 'Next ›')}</div>` : '';
+  const a = (x, cls, t) => x ? `<a class="${cls}" href="${link({ex: e.n, ch: x.ch.num, c: x.c.name})}">${t}</a>` : '<span class="gap"></span>';
+  return (pv || nx) ? `<div class="pager">${pv ? a(pv, 'prev', '‹ ' + esc(cName(pv.c))) : a(null)}${nx ? a(nx, 'next', esc(cName(nx.c)) + ' ›') : ''}</div>` : '';
 }
 function conceptPage(e, ch, c){
   let h = `<div class="title">${esc(c.name)}</div><div class="meta"><a href="${link({ex: e.n, ch: ch.num})}">${esc(ch.title)}</a> · Exam ${e.n}${nox(c)}</div>`;
