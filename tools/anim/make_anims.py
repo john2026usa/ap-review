@@ -173,12 +173,13 @@ def sodium():
          box(145, 10, 125, 36, 'Granular cells (JGC)', A([1, 2, 3, 4], 1)) +
          box(295, 10, 95, 36, 'Renin', A([1, 2, 3, 4], 1)) +
          arr(120, 28, 143, 28, 'fl1') + arr(270, 28, 293, 28, 'fl1') +
+         arr(310, 46, 142, 120, cls_on([2, 3, 4], 'dim') + ' fl2', ctrl=(140, 58)) +
+         '<g transform="translate(0 26)">' +   # rows 2-5 moved down so the renin arrow clears the label (user 21:57)
          box(10, 76, 120, 40, 'Angiotensinogen\n(from liver)', A([2, 3, 4], 2)) +
          box(155, 76, 100, 40, 'Angiotensin I', A([2, 3, 4], 2)) +
          box(280, 76, 110, 40, 'Angiotensin II', A([2, 3, 4], 2)) +
          arr(130, 96, 153, 96, 'fl2') + arr(255, 96, 278, 96, 'fl2') +
-         arr(330, 46, 145, 88, cls_on([2, 3, 4], 'dim') + ' fl2', ctrl=(240, 50)) +
-         g(cls_on([2, 3, 4], 'dim'), T(267, 66, 'converting enzyme (lungs)', 'tm')) +
+         g(cls_on([2, 3, 4], 'dim'), T(267, 70, 'converting enzyme (lungs)', 'tm')) +
          arr(300, 116, 70, 152, 'fl3 ' + cls_on([3, 4], 'dim')) + arr(330, 116, 205, 152, 'fl3 ' + cls_on([3, 4], 'dim')) +
          arr(345, 116, 340, 152, 'fl3 ' + cls_on([3, 4], 'dim')) +
          box(10, 154, 120, 40, 'Arterioles\nconstrict', A([3, 4], 3)) +
@@ -191,9 +192,9 @@ def sodium():
          arr(335, 194, 335, 212, 'fl3 ' + cls_on([3, 4], 'dim')) +
          arr(70, 254, 150, 270, 'fl4 ' + cls_on([4], 'dim')) + arr(205, 254, 205, 270, 'fl4 ' + cls_on([4], 'dim')) +
          arr(335, 254, 260, 270, 'fl4 ' + cls_on([4], 'dim')) +
-         box(100, 272, 210, 32, '↑ Blood volume & pressure', A([4], 4)) +
-         arr(100, 288, 9, 48, 'red v on4', ctrl=(-10, 290), bar=True) +
-         g('v on4', T(16, 300, 'renin stops', 'tr', 'start')))
+         box(100, 272, 210, 32, '↑ Blood volume & pressure', A([4], 4)) + '</g>' +
+         arr(100, 314, 9, 48, 'red v on4', ctrl=(-10, 316), bar=True) +
+         g('v on4', T(16, 328, 'renin stops', 'tr', 'start')))
     an = (box(110, 10, 180, 36, '↑ Blood pressure / volume') + arr(200, 46, 200, 70, 'acc flow') +
           box(110, 72, 180, 36, 'Atria stretched') + arr(200, 108, 200, 132, 'acc flow') +
           box(110, 134, 180, 36, 'ANP released', 'cur5') +
@@ -208,7 +209,7 @@ def sodium():
         '<b>Step 3.</b> Angiotensin II constricts arterioles and triggers aldosterone (Na⁺ reabsorbed, K⁺ secreted) and ADH (water reabsorbed).',
         '<b>Step 4.</b> Water follows salt, so blood volume and pressure rise; the granular cells then stop releasing renin (negative feedback).',
         '<b>ANP.</b> When volume is too high, stretched atria release ANP. It inhibits renin, aldosterone and ADH and relaxes vessels, so more salt and water leave in urine.'],
-        310, body, label='Animation: renin-angiotensin-aldosterone mechanism and ANP'))
+        336, body, label='Animation: renin-angiotensin-aldosterone mechanism and ANP'))
 
 # ================================================================ CH26 10 Acid-base disorders
 def acid_base():

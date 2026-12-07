@@ -78,8 +78,8 @@ h2{font-size:18px;margin:36px 0 14px;padding-bottom:6px;border-bottom:2px solid 
 .qzhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:18px 0 6px;font-size:14px;color:var(--muted)}
 .qzprog{height:4px;background:var(--line);border-radius:2px;margin-bottom:18px;overflow:hidden}
 .qzprog i{display:block;height:100%;background:var(--accent)}
-.qzbar{display:flex;align-items:center;gap:12px;margin-top:18px}
-.qznext.wait{visibility:hidden}   /* keeps its place until an option is picked */
+.qzbar{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+.qzbar .wait{visibility:hidden}   /* Try again keeps its place until an option is picked */
 @media (max-width:820px){.qzbar .qznext{order:2;margin-left:auto}}   /* phones: Next on the right (thumb) */
 .score{font-size:15px;color:var(--muted);margin:18px 0}
 .score b{font-size:32px;color:var(--ink);margin:0 4px;font-variant-numeric:tabular-nums}
@@ -320,9 +320,10 @@ function quiz(){
   let h = `<div class="title">Random Quiz</div><div class="meta">${scope}</div>`;
   if (QZ.i < N){
     h += `<div class="qzhead"><span>Question ${QZ.i + 1} of ${N}</span><span>Correct: ${QZ.right}</span></div><div class="qzprog"><i style="width:${QZ.i / N * 100}%"></i></div>`;
+    // Buttons above the question so they never move when the answer opens (user 21:57).
+    // Next always shown, on the left (desktop) / right (phones); Try again hidden until an option is picked.
+    h += `<div class="qzbar"><button class="qzbtn qznext" data-qnext="1">${QZ.i + 1 < N ? 'Next ›' : 'See results'}</button><button class="qzbtn ghost qzagain${QZ.picked ? '' : ' wait'}" data-qagain="1">Try again</button></div>`;
     h += q(QZ.list[QZ.i], QZ.i + 1, true, !c);
-    // Next on the left, Try again beside it (desktop); Next on the right on phones (user 2026-12-06 21:40)
-    h += `<div class="qzbar"><button class="qzbtn qznext${QZ.picked ? '' : ' wait'}" data-qnext="1">${QZ.i + 1 < N ? 'Next ›' : 'See results'}</button><button class="qzbtn ghost" data-qagain="1">Try again</button></div>`;
   } else {
     h += `<div class="score">Score<b>${QZ.right}</b>/ ${N}</div>`;
     if (QZ.wrong.length) h += '<h2>Questions to Review</h2>' + QZ.wrong.map(([x]) => q(x, QZ.list.indexOf(x) + 1, true, !c)).join('');
@@ -475,11 +476,11 @@ document.addEventListener('click', ev => {
     const ok = mark(li.closest('.q'), li);
     if (S.qz && QZ && !QZ.picked){
       QZ.picked = true; if (ok) QZ.right++; else QZ.wrong.push([QZ.list[QZ.i], li.dataset.k]);
-      content.querySelector('.qznext').classList.remove('wait'); content.querySelector('.qzhead span:last-child').textContent = `Correct: ${QZ.right}`;
+      content.querySelector('.qzagain').classList.remove('wait'); content.querySelector('.qzhead span:last-child').textContent = `Correct: ${QZ.right}`;
     }
     return;
   }
-  if (t.closest('[data-qnext]')){ QZ.i++; QZ.picked = false; quiz(); return; }
+  if (t.closest('[data-qnext]')){ if (!QZ.picked) QZ.wrong.push([QZ.list[QZ.i], null]); QZ.i++; QZ.picked = false; quiz(); return; }   // skipped = not correct, shown in review
   if (t.closest('[data-qagain]')){ QZ = null; quiz(); return; }
   if (t.closest('[data-qz]')){ ga('quiz_start', {scope: scopeName(), page_title: document.title}); QZ = null; location.hash = link({...S, qz: true}); return; }
   const tb = t.closest('[data-tab]');
