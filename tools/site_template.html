@@ -126,7 +126,7 @@ ul.kp li{margin:5px 0}
 .labbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:4px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:stretch}
 .labl{min-width:0}
 .labr{min-width:0;display:flex;flex-direction:column}
-.labr .qzbar{margin-top:auto;padding-top:10px}   /* Submit / Next stay at the bottom of the box */
+.labr .qzbar{margin-top:14px}   /* Submit / Next right under the last question (user bug report 2026-12-07 16:31); the box height is still set by the photo / reserved question area */
 .labimg{width:100%;aspect-ratio:1/1;max-height:62vh;background:#171717;border-radius:8px;overflow:hidden;cursor:zoom-in}   /* #171717 = the photos' own background, so the empty sides blend in */
 .labimg img{display:block;width:100%;height:100%;object-fit:contain}
 .labhint{font-size:12px;color:var(--muted);text-align:center;margin:6px 0 0}
