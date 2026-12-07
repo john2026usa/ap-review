@@ -1,4 +1,4 @@
-.anim{margin:12px 0 18px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}
+.anim{position:relative;margin:12px 0 18px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel)}
 .anim>input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .an-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .an-tabs label{cursor:pointer;padding:5px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px;color:var(--ink);user-select:none}
