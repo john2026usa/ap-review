@@ -360,16 +360,18 @@ def follicles():
               T(cx, cy + 10, 'progesterone +', 'tm') + T(cx, cy + 24, 'some estrogen', 'tm') +
               arr(268, 112, 320, 112, 'acc flow') + '<circle cx="350" cy="112" r="20" fill="var(--panel)" stroke="var(--muted)"/>' + T(350, 150, 'corpus albicans', 'tm') + T(350, 166, '(no pregnancy)', 'tm') +
               T(200, 206, 'With hCG (pregnancy) it keeps working ~3 months', 'tm'))
+    st.append('<image href="img/anim/ovarian-follicle-migration.gif" x="0" y="0" width="400" height="230"/>')  # GIF from make_follicle_gif.py
     body = ''.join(g(f'v on{i + 1}', x) for i, x in enumerate(st))
     css = ('#anim-fo .fo-ov{animation:fo-out 2.4s ease-in infinite}'
            '@keyframes fo-out{0%{transform:translate(0,60px);opacity:0}20%{opacity:1}100%{transform:translate(60px,-40px);opacity:0}}')
-    ALL.append(widget('ovarian-cycle-follicles', 'fo', ['Primordial', 'Primary', 'Secondary', 'Vesicular', 'Ovulation', 'Corpus luteum'], [
+    ALL.append(widget('ovarian-cycle-follicles', 'fo', ['Primordial', 'Primary', 'Secondary', 'Vesicular', 'Ovulation', 'Corpus luteum', 'Migration'], [
         '<b>Primordial follicle.</b> A primary oocyte wrapped by one layer of flat cells.',
         '<b>Primary follicle.</b> The follicle cells become cuboidal and the oocyte grows.',
         '<b>Secondary follicle.</b> Follicle cells multiply into layers of granulosa cells; the theca folliculi forms outside and the oocyte secretes the zona pellucida.',
         '<b>Vesicular (Graafian) follicle.</b> Fluid merges into a large antrum; the oocyte sits on a stalk inside the corona radiata. The mature follicle bulges from the ovary (about 14 days).',
         '<b>Ovulation.</b> After the LH surge, the wall ruptures and the secondary oocyte leaves with its corona radiata.',
-        '<b>Corpus luteum.</b> The ruptured follicle becomes the corpus luteum, which makes progesterone and some estrogen. Without pregnancy it degenerates into the corpus albicans.'],
+        '<b>Corpus luteum.</b> The ruptured follicle becomes the corpus luteum, which makes progesterone and some estrogen. Without pregnancy it degenerates into the corpus albicans.',
+        '<b>Follicle migration (model).</b> A follicle starts in the outer cortex, moves deeper as it grows, then enlarges and moves back toward the surface, where it bulges out and ovulates.'],
         230, body, css=css, label='Animation: follicle development, ovulation and corpus luteum'))
 
 # ================================================================ CH27 10/11 Ovarian + uterine cycle chart
